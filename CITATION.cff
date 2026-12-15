@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: "If you use these theorems, Lean 4 proofs, or verifiers, please cite this repository."
+title: "Lossless Boolean Incidence Transport, Law-2 Affine Collapse, and Exact AND-Gate Witness-Fold Contraction"
+authors:
+  - name: "TheCosmicPattern"
+license: Apache-2.0
+date-released: 2026-12-14

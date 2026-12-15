@@ -1,0 +1,17 @@
+name: Counterexample or Mathematical Objection
+description: Report a counterexample, gap, or claim-typing defect.
+labels: ["math-audit"]
+body:
+  - type: input
+    id: label
+    attributes:
+      label: Theorem or Proposition Label
+      placeholder: "e.g. thm:one_half_closure"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Exact Statement of Counterexample or Gap
+    validations:
+      required: true

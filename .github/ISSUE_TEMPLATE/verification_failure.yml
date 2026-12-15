@@ -1,0 +1,16 @@
+name: Verification Failure
+description: Report a failure in ./verify_all.sh, Lean 4, Arb, or Tectonic.
+labels: ["verification"]
+body:
+  - type: input
+    id: stage
+    attributes:
+      label: Failing Stage (1/5 through 5/5)
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Exact Command Output
+    validations:
+      required: true

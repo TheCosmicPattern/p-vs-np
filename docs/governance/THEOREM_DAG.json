@@ -1,0 +1,32 @@
+{
+  "problem": "P versus NP (Boolean Residual, Law-2 Affine Collapse & AND-Gate Contraction)",
+  "paper": "arxiv_submission/Boolean_Residual.tex",
+  "nodes": {
+    "thm:p_incidence": {
+      "name": "Lossless incidence split, origin coboundary, and additive gauge",
+      "standing": "unconditional",
+      "deps": []
+    },
+    "thm:p_law2_collapse": {
+      "name": "Law-2 multiplicative-complexity affine-collapse lower bound",
+      "standing": "unconditional",
+      "deps": ["thm:p_incidence"]
+    },
+    "thm:p_contraction": {
+      "name": "Deterministic AND-gate witness-fold contraction O(2^{min(m,C_and)})",
+      "standing": "unconditional",
+      "deps": ["thm:p_law2_collapse"]
+    },
+    "prop:p_telescope": {
+      "name": "Semantic-potential DAG telescoping bridge",
+      "standing": "conditional",
+      "deps": ["thm:p_incidence"]
+    }
+  },
+  "open": {
+    "open:p_vs_np_endpoint": {
+      "statement": "Superpolynomial non-relativizing/non-naturalized potential past the O(n) collapse ceiling (P != NP) or polynomial contraction past C_and >= m (P = NP).",
+      "deps": ["thm:p_law2_collapse", "thm:p_contraction", "prop:p_telescope"]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+name = "boolean_kernel"
+version = "1.0.0"
+defaultTargets = ["BooleanKernel", "check"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "BooleanKernel"
+
+[[lean_exe]]
+name = "check"
+root = "Main"

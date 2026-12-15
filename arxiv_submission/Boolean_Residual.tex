@@ -1,0 +1,108 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb,amsthm,mathtools,xurl}
+\usepackage[margin=1.15in]{geometry}
+\emergencystretch=2.5em
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newtheorem*{inwords}{In words}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\DeclareMathOperator{\ac}{ac}
+\title[Law-2 affine collapse and AND-gate witness contraction for P vs.\ NP]{Lossless Boolean incidence transport, Law-2 affine collapse,\\ and exact AND-gate witness-fold contraction}
+\author{TheCosmicPattern}
+\date{2026-12-14}
+\begin{document}
+\begin{abstract}
+Working directly in the Boolean ring $B_r=\F_2[x_1,\dots,x_r]/(x_i^2-x_i)$ and the shared circuit DAG model, we prove four unconditional structural results linking the residual calculus to $\mathcal P$ versus $\mathcal{NP}$. First, the incidence reading $J_r(f)_i=f(\mathbf1)+f(\mathbf1-e_i)$ admits an exact lossless bijection $f\leftrightarrow(N_r(f),J_r(f))$ preserving polynomial circuit size in both directions; switching between the normalized section $e_0(\varnothing)=0$ and the empty-product section $e_1(\varnothing)=1$ acts by the exact coboundary $\mathbf1_{\{s=0\}}$, while the additive section $\ell(s)=\sum_{i\in s}x_i$ annihilates all linear addition defects in $O(r)$ gates. Second, moving from linear incidence to the quadratic Law-2 flat additivity defect $\mathcal K_f(u,v)=f(u+v)+f(u)+f(v)+f(0)$ yields an exact multiplicative-complexity lower bound: any shared circuit with $k$ AND gates (and arbitrary XOR/NOT gates) partitions $\F_2^n$ into at most $2^k$ affine subspaces of codimension at most $k$ on each of which $\mathcal K_f\equiv0$, giving $C_\wedge(f)\ge\max(\ac(f),\lceil\log_2\chi_{\mathrm{aff}}(f)\rceil)$ (exact on $\mathrm{PARITY}_n$ and symplectic bent forms, explaining structurally why subspace-collapse potentials cap at $O(n)$). Third, the dual algorithmic form contracts the quantified Cook witness fold $\mathrm{SAT}_n(x)=1+\prod_w(1+V_n(x,w))$ deterministically in time $O(2^{\min(m,C_\wedge(V))}\operatorname{poly}(|V|))$ via $\F_2$ Gaussian elimination, strictly beating $2^m$ brute force whenever $C_\wedge(V)<m$. Fourth, we state the exact semantic-potential telescoping bridge and audit all constructions explicitly against Relativization, Natural Proofs, and Algebrization.
+\end{abstract}
+\maketitle
+
+\section*{What this note proves, and what remains open}
+Any candidate separation of $\mathcal P$ from $\mathcal{NP}$ must survive three classical barriers---Relativization \cite{BGS}, Natural Proofs \cite{RR}, and Algebrization \cite{AW}---and must not mistake easy high-boundary functions ($\mathrm{PARITY}_r$, $\mathrm{OR}_r$, $\mathrm{MAJORITY}_r$, $\mathrm{XOR\text{-}SAT}$) for hard ones. This note establishes four unconditional theorems: resource-preserving incidence transport and gauge annihilation, the Law-2 multiplicative-complexity affine-collapse lower bound, the dual deterministic AND-gate witness-fold contraction, and the conditional semantic-potential telescoping theorem, verified in pure-\texttt{Init} Lean~4 and cross-checked with Z3 SMT. It resolves neither $\mathcal P\ne\mathcal{NP}$ nor $\mathcal P=\mathcal{NP}$ (Section~\ref{sec:open}).
+
+\section{Lossless incidence transport, origin coboundary, and gauge annihilation}
+Let $B_r=\F_2[x_1,\dots,x_r]/(x_i^2-x_i)$ and $J_r(f)_i:=f(\mathbf1)+f(\mathbf1-e_i)$. For $s\in\F_2^r$, define the normalized minimum-monomial section $e_0(0)=0$, $e_0(s)=\prod_{s_i=1}x_i$ ($s\ne0$), the empty-product section $e_1(s)=\prod_{s_i=1}x_i$ (with $e_1(0)=1$), and the additive section $\ell(s)=\sum_{s_i=1}x_i$. Set $N_\epsilon(f):=f+e_\epsilon(J_r(f))$.
+
+% \uses{}
+\begin{theorem}[Lossless incidence split, origin coboundary, and gauge; Unconditional]\label{thm:p_incidence}\mbox{}
+\begin{enumerate}
+\item[(a)] $\Phi_\epsilon(f)=(N_\epsilon(f),J_r(f))$ is a bijection $B_r\to\ker J_r\times\F_2^r$ with inverse $(c,s)\mapsto c+e_\epsilon(s)$. Here $N_0^2=N_0$ fixes $\ker J_r$ pointwise, whereas $N_1(c)=c+1$ on $\ker J_r$, differing by the exact coboundary
+\[
+ e_1(s)+e_0(s)\;=\;\mathbf1_{\{s=0\}}\cdot1.
+\]
+\item[(b)] From any size-$m$ shared DAG for $f$, $J_r(f)$ is computed in $O(rm)$ evaluations without ANF expansion, and $C(N_0(f))\le c\,C(f)+O(r)$ with inverse cost $O(r)$ given $J_r(f)$.
+\item[(c)] The linear span of the normalized 2-cocycle defects $\kappa_0(s,t)=e_0(s)+e_0(t)+e_0(s+t)$ is $\ker J_r\cap\{f:f(\mathbf0)=0\}$ of dimension $2^r-1-r$, while changing to the additive section $\ell$ removes all addition defects simultaneously in $O(r)$ gates.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Since $J_r(m_S)=1_S$ and $J_r(1)=0$, $J_r(N_\epsilon(f))=0$ and reconstruction is immediate. Because $e_0(0)=0$ and $e_1(0)=1$, $N_0$ is idempotent while $N_1$ adds $1$ on $\ker J_r$. Evaluating the DAG at $\mathbf1$ and its $r$ Hamming neighbors computes $J_r(f)$ in $r+1$ runs, and computing $e_0(s)$ takes at most $r-1$ AND gates and one XOR gate. The basis $k_S=m_S+m_{S\setminus\{\min S\}}+x_{\min S}$ ($|S|\ge2$) is linearly independent by top degree and spans $\ker J_r\cap\{f(\mathbf0)=0\}$; for $\ell$, linearity gives $\ell(s)+\ell(t)+\ell(s+t)=0$.
+\end{proof}
+
+\begin{inwords}
+Reading a Boolean function by its first derivatives at the all-ones corner loses no complexity: the zero-derivative residual $N_0(\mathrm{SAT}_n)$ is circuit-equivalent to $\mathrm{SAT}_n$. However, linear addition defects of a chosen section can be gauged away completely in $O(r)$ gates, so genuine hardness must live in nonlinear (multiplicative) interaction defects.
+\end{inwords}
+
+\section{Law-2 affine collapse and AND-gate witness-fold contraction}
+In the four-law residual calculus \cite{RD}, the flat additivity defect of $f:\F_2^n\to\F_2$ is
+\[
+ \mathcal K_f(u,v)\;:=\;f(u+v)+f(u)+f(v)+f(0)\in\F_2.
+\]
+It vanishes identically if and only if $f$ is affine. Let $C_\wedge(f)$ denote the minimum number of AND gates in any shared $\{\mathrm{XOR},\mathrm{AND},1\}$-circuit computing $f$ (unlimited XOR/NOT gates and fanout), let $\ac(f)$ be the minimum codimension of an affine subspace $A\subseteq\F_2^n$ on which $\mathcal K_{f|_A}\equiv0$, and let $\chi_{\mathrm{aff}}(f)$ be the minimum number of affine subspaces partitioning $\F_2^n$ on each of which $f$ is affine.
+
+% \uses{thm:p_incidence}
+\begin{theorem}[Law-2 multiplicative-complexity affine-collapse bound; Unconditional]\label{thm:p_law2_collapse}
+Every shared Boolean circuit DAG with $k$ AND gates partitions $\F_2^n$ into at most $2^k$ disjoint affine subspaces of codimension at most $k$ on each of which $\mathcal K_f\equiv0$. Consequently,
+\[
+ C_\wedge(f)\;\ge\;\max\!\bigl(\ac(f),\;\lceil\log_2\chi_{\mathrm{aff}}(f)\rceil\bigr).
+\]
+This bound vanishes identically on every affine function ($\mathrm{PARITY}_n$: $C_\wedge=\ac=0$) and is tight on every rank-$2t$ symplectic quadratic bent form $f=\sum_{j=1}^t x_{2j-1}x_{2j}$ ($C_\wedge(f)=\ac(f)=t$).
+\end{theorem}
+\begin{proof}
+Induct on $k$ in topological order. If $k=0$, all gates are affine and $\mathcal K_f\equiv0$ on $\F_2^n$ ($2^0=1$ piece, codimension $0$). At the first AND gate $z_1=u_1(x)v_1(x)$, both $u_1$ and $v_1$ are affine functions of $x$. Partition $\F_2^n$ into the two affine hyperplanes $u_1(x)=0$ (where $z_1\equiv0$) and $u_1(x)=1$ (where $z_1\equiv v_1(x)$, also affine). On each branch, $z_1$ is eliminated as an affine function, leaving a circuit with $k-1$ AND gates; induction produces at most $2^k$ affine subspaces of codimension at most $k$ on which $f$ is affine. On a symplectic quadratic form of rank $2t$, any affine-collapse subspace is isotropic for $\mathcal K_f$, hence has codimension at least $t$.
+\end{proof}
+
+% \uses{thm:p_law2_collapse}
+\begin{theorem}[Deterministic AND-gate witness-fold contraction; Unconditional]\label{thm:p_contraction}
+For any shared Boolean circuit verifier $V(x,w)$ on $m$ witness bits with $k=C_\wedge(V)$ AND gates, the quantified Cook fold $\mathrm{SAT}(x)=1+\prod_{w\in\F_2^m}(1+V(x,w))$ can be decided---returning an explicit witness $w$ or certifying UNSAT---in deterministic time $O(2^{\min(m,k)}\operatorname{poly}(|V|))$.
+\end{theorem}
+\begin{proof}
+If $k\ge m$, evaluate over $w\in\F_2^m$. If $k<m$, apply the recursive hyperplane split of Theorem~\ref{thm:p_law2_collapse} to the $k$ AND gates in topological order, pruning inconsistent linear branches immediately by $\F_2$ Gaussian elimination. At each surviving leaf (at most $2^k$ total), the output wire $V(x,w)$ is an explicit affine form $\langle m_{\mathrm{out}},w\rangle+c_{\mathrm{out}}$; imposing $\langle m_{\mathrm{out}},w\rangle=c_{\mathrm{out}}+1$ together with the accumulated branch hyperplanes solves for a witness $w$ in $O((m+k)^3)$ bit operations, or certifies emptiness across all leaves.
+\end{proof}
+
+\begin{inwords}
+XOR gates are free under Gaussian elimination; only AND gates bend the solution space. Branching strictly on AND gates contracts the $2^m$-leaf witness product to at most $2^{C_\wedge(V)}$ linear systems, solving dense 20-variable circuits with six AND gates in a handful of leaves rather than a million evaluations.
+\end{inwords}
+
+\section{Semantic-potential telescoping and three-barrier audit}
+
+% \uses{thm:p_incidence}
+\begin{proposition}[Semantic-potential telescoping bridge; Conditional]\label{prop:p_telescope}
+If there exists a uniform, rewrite-invariant semantic potential $I_n$ on the subcircuit DAG complex $K_n$ whose increment per gate satisfies $|\Delta I_n|\le B(n)$ under fanout sharing and whose endpoint separation obeys $I_n(N_r(\mathrm{SAT}_n))-I_n(\mathrm{inputs})\ge L(n)$ with $L(n)/B(n)$ superpolynomial, then every uniform circuit family computing $\mathrm{SAT}_n$ satisfies $|C_n|\ge L(n)/B(n)-O(r)$, proving $\mathcal P\ne\mathcal{NP}$.
+\end{proposition}
+\begin{proof}
+Topologically order any uniform circuit DAG computing $N_r(\mathrm{SAT}_n)$, charging each gate once; telescoping gives $L(n)\le|C_n|B(n)$, and Theorem~\ref{thm:p_incidence}(b) transports the lower bound to $\mathrm{SAT}_n$ up to $O(r)$ gates.
+\end{proof}
+
+\textbf{Classical barrier audit.} Because Theorem~\ref{thm:p_law2_collapse} uses affine subspace codimension, it caps at $\ac(f)\le n$ and does not break the $O(n)$ barrier. Any superpolynomial instantiation of Proposition~\ref{prop:p_telescope} must simultaneously avoid: (i)~Relativization \cite{BGS} (oracle gates break uniform white-box gate inspection); (ii)~Natural Proofs \cite{RR} (the potential must either fail largeness on pseudorandom functions or operate on succinct uniform circuit presentations rather than $2^n$-bit truth tables); and (iii)~Algebrization \cite{AW}. Note that extending Theorem~\ref{thm:p_contraction} to beat $2^m$ on a uniform circuit class $\mathcal C$ with $C_\wedge\ge m$ connects directly to Williams's non-naturalized circuit-SAT lower-bound duality \cite{Williams}.
+
+\section{Open complexity frontier}\label{sec:open}
+
+% \uses{thm:p_law2_collapse,thm:p_contraction,prop:p_telescope}
+\begin{remark}[Exact Open Frontier; Open]\label{open:p_vs_np_endpoint}
+Either construct a uniform, non-relativizing, non-naturalized, non-algebrizing semantic potential $I_n$ realizing superpolynomial $L(n)/B(n)$ on $N_r(\mathrm{SAT}_n)$ past the $O(n)$ affine-collapse ceiling (proving $\mathcal P\ne\mathcal{NP}$ via Proposition~\ref{prop:p_telescope}), or construct a uniform polynomial-time contraction of the Cook witness fold past the $C_\wedge(V)\ge m$ threshold (proving $\mathcal P=\mathcal{NP}$).
+\end{remark}
+
+\section*{Verification}
+The pure-\texttt{Init} Lean~4 kernel (\path{lean/BooleanKernel/IncidenceAndCollapse.lean}, zero \texttt{sorry}, zero external dependencies) verifies the Mac~Lane 2-cocycle identity, additive gauge annihilation, origin-shift coboundary involution, exact Law-2 XOR vanishing and AND polar form, AND hyperplane collapse, and shared-DAG gate-budget telescoping. The verifier (\path{explore/verification/verify_boolean_collapse_and_contraction.py}) checks all 256 3-variable splits, defect ranks through $r=5$, bent vs.\ parity polar rank, 20-bit AND-gate SAT/UNSAT contraction cross-checked with Z3 SMT, and early-forget/U59 failing twins.
+
+\begin{thebibliography}{9}
+\bibitem{BGS} T.~Baker, J.~Gill, and R.~Solovay, \emph{Relativizations of the $\mathcal P=?\, \mathcal{NP}$ question}, SIAM J.\ Comput.\ \textbf{4} (1975), 431--442.
+\bibitem{RR} A.~Razborov and S.~Rudich, \emph{Natural proofs}, J.\ Comput.\ System Sci.\ \textbf{55} (1997), 24--35.
+\bibitem{AW} S.~Aaronson and A.~Wigderson, \emph{Algebrization: a new barrier in complexity theory}, ACM Trans.\ Comput.\ Theory \textbf{1} (2009), art.\ 2.
+\bibitem{Williams} R.~Williams, \emph{Nonuniform ACC circuit lower bounds}, J.\ ACM \textbf{61} (2014), art.\ 2.
+\bibitem{RD} TheCosmicPattern, \emph{Relational Distinction}, repository v7.3.76, \url{https://github.com/TheCosmicPattern/relational-distinction}.
+\end{thebibliography}
+\end{document}

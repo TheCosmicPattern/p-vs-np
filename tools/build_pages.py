@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""tools/build_pages.py -- Generate static GitHub Pages landing page with live SVG theorem DAG."""
+from __future__ import annotations
+import argparse
+import html
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DAG_PATH = ROOT / "docs" / "governance" / "THEOREM_DAG.json"
+
+
+def _compute_layers(all_nodes: dict[str, dict]) -> dict[str, int]:
+    memo: dict[str, int] = {}
+
+    def depth(k: str) -> int:
+        if k in memo:
+            return memo[k]
+        deps = [d for d in all_nodes.get(k, {}).get("deps", []) if d in all_nodes]
+        memo[k] = 0 if not deps else 1 + max(depth(d) for d in deps)
+        return memo[k]
+
+    for k in all_nodes:
+        depth(k)
+    return memo
+
+
+def _render_svg(dag: dict) -> str:
+    nodes = dag.get("nodes", {})
+    opn = dag.get("open", {})
+    combined = {**nodes, **opn}
+    layers = _compute_layers(combined)
+    by_layer: dict[int, list[str]] = {}
+    for k, lv in layers.items():
+        by_layer.setdefault(lv, []).append(k)
+    for lv in by_layer:
+        by_layer[lv].sort()
+
+    col_w, row_h = 195, 58
+    pad_x, pad_y = 24, 28
+    box_w, box_h = 160, 38
+    max_rows = max((len(v) for v in by_layer.values()), default=1)
+    n_cols = max(by_layer.keys(), default=0) + 1
+    width = pad_x * 2 + n_cols * col_w
+    height = pad_y * 2 + max_rows * row_h
+
+    pos: dict[str, tuple[int, int]] = {}
+    for lv, keys in by_layer.items():
+        y_off = (max_rows - len(keys)) * row_h // 2
+        for i, k in enumerate(keys):
+            pos[k] = (pad_x + lv * col_w, pad_y + y_off + i * row_h)
+
+    edges: list[str] = []
+    for k, meta in combined.items():
+        x2, y2 = pos[k]
+        is_open = k in opn
+        for d in meta.get("deps", []):
+            if d in pos:
+                x1, y1 = pos[d]
+                stroke = "#d97706" if is_open else "#64748b"
+                dash = ' stroke-dasharray="4,3"' if is_open else ""
+                edges.append(
+                    f'<line x1="{x1 + box_w}" y1="{y1 + box_h // 2}" '
+                    f'x2="{x2}" y2="{y2 + box_h // 2}" '
+                    f'stroke="{stroke}" stroke-width="1.4"{dash} opacity="0.8"/>'
+                )
+
+    boxes: list[str] = []
+    for k, (x, y) in pos.items():
+        is_open = k in opn
+        standing = "open" if is_open else nodes[k].get("standing", "unconditional")
+        if is_open:
+            fill, stroke, fg = "#fef3c7", "#d97706", "#92400e"
+            title = opn[k].get("statement", k)
+        elif standing == "measured":
+            fill, stroke, fg = "#dbeafe", "#2563eb", "#1e3a8a"
+            title = nodes[k].get("name", k)
+        elif standing == "conditional":
+            fill, stroke, fg = "#ede9fe", "#7c3aed", "#4c1d95"
+            title = nodes[k].get("name", k)
+        else:
+            fill, stroke, fg = "#dcfce7", "#15803d", "#14532d"
+            title = nodes[k].get("name", k)
+        boxes.append(
+            f'<g><title>{html.escape(title)}</title>'
+            f'<rect x="{x}" y="{y}" width="{box_w}" height="{box_h}" rx="7" '
+            f'fill="{fill}" stroke="{stroke}" stroke-width="1.5"/>'
+            f'<text x="{x + box_w // 2}" y="{y + 23}" text-anchor="middle" '
+            f'font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" '
+            f'font-weight="600" fill="{fg}">{html.escape(k)}</text></g>'
+        )
+
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
+        f'width="100%" style="max-width:{width}px;background:#fff;border:1px solid #e2e8f0;border-radius:8px">'
+        + "".join(edges)
+        + "".join(boxes)
+        + "</svg>"
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--outdir", default="_site")
+    args = parser.parse_args()
+    dag = json.loads(DAG_PATH.read_text(encoding="utf-8"))
+    pdf_name = Path(dag["paper"]).stem + ".pdf"
+    rows = []
+    for k, meta in dag.get("nodes", {}).items():
+        rows.append(
+            f"<tr><td><code>{html.escape(k)}</code></td>"
+            f"<td>{html.escape(meta['name'])}</td>"
+            f"<td><strong>{html.escape(meta['standing'])}</strong></td></tr>"
+        )
+    for k, meta in dag.get("open", {}).items():
+        rows.append(
+            f"<tr><td><code>{html.escape(k)}</code></td>"
+            f"<td>{html.escape(meta['statement'])}</td>"
+            f"<td><strong>open</strong></td></tr>"
+        )
+
+    page = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>{html.escape(dag['problem'])}</title>
+<style>
+body{{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;max-width:960px;margin:2rem auto;padding:0 1.2rem;color:#0f172a;line-height:1.55}}
+table{{border-collapse:collapse;width:100%;margin:1.2rem 0}}
+th,td{{border:1px solid #cbd5e1;padding:0.55rem 0.75rem;text-align:left}}
+th{{background:#f8fafc}}
+code{{background:#f1f5f9;padding:0.12rem 0.32rem;border-radius:4px}}
+a.btn{{display:inline-block;padding:0.5rem 0.9rem;background:#0f172a;color:#fff;text-decoration:none;border-radius:6px;margin-right:0.6rem}}
+</style></head><body>
+<h1>{html.escape(dag['problem'])}</h1>
+<p><a class="btn" href="{html.escape(pdf_name)}">Compiled Manuscript PDF</a></p>
+<h2>Theorem Dependency Graph</h2>
+{_render_svg(dag)}
+<h2>Claim Standing Table</h2>
+<table><thead><tr><th>Label</th><th>Statement</th><th>Standing</th></tr></thead>
+<tbody>{''.join(rows)}</tbody></table>
+<p>Reproduce everything locally in one command: <code>./verify_all.sh</code></p>
+</body></html>
+"""
+    out = Path(args.outdir)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(page, encoding="utf-8")
+    print(f"PAGES PASS: wrote {out / 'index.html'}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
