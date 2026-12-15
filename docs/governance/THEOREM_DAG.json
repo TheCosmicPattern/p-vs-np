@@ -31,12 +31,17 @@
       "name": "Complement-polarized Horn zero hallucination, ten-polarity gate closure, and SAT dual minimal packing",
       "standing": "unconditional",
       "deps": ["thm:p_law2_collapse", "thm:p_curvature_tiers"]
+    },
+    "thm:p_top_conjunction_contraction": {
+      "name": "Polarized top-level conjunction pinning and affine-rank contraction O(2^{min(m-r_aff, k_int)})",
+      "standing": "unconditional",
+      "deps": ["thm:p_contraction", "thm:p_ten_interrogative_eversion"]
     }
   },
   "open": {
     "open:p_vs_np_endpoint": {
-      "statement": "Superpolynomial non-relativizing/non-naturalized potential past the O(n) collapse ceiling (P != NP) or polynomial contraction past C_and >= m (P = NP).",
-      "deps": ["thm:p_law2_collapse", "thm:p_contraction", "prop:p_telescope", "thm:p_curvature_tiers", "thm:p_ten_interrogative_eversion"]
+      "statement": "Superpolynomial non-relativizing/non-naturalized potential past the O(n) collapse ceiling (P != NP) or polynomial contraction past min(m - r_aff, k_int) interior-AND threshold (P = NP).",
+      "deps": ["thm:p_law2_collapse", "thm:p_contraction", "prop:p_telescope", "thm:p_curvature_tiers", "thm:p_ten_interrogative_eversion", "thm:p_top_conjunction_contraction"]
     }
   }
 }

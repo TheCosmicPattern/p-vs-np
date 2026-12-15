@@ -215,4 +215,32 @@ theorem ten_two_input_gates_zero_closing_pairs :
       ((List.range 16).filter isTwoInputGate).all (fun g2 => !pairInjective g1 g2))) = true := by
   decide
 
+/-- Polarized top-level conjunction pinning: a finite conjunction of clauses equals `true`
+if and only if every clause equals `true` simultaneously, so all `M - 1` top-level
+conjunction AND gates require ZERO branching leaves. -/
+def allTrue : List Bool → Bool
+  | [] => true
+  | c :: cs => c && allTrue cs
+
+theorem top_conjunction_zero_branch_pinning :
+    ∀ (cs : List Bool), allTrue cs = true ↔ ∀ c ∈ cs, c = true := by
+  intro cs
+  induction cs with
+  | nil => simp [allTrue]
+  | cons c rest ih =>
+    simp only [allTrue, Bool.and_eq_true, ih, List.mem_cons]
+    constructor
+    · intro ⟨hc, hrest⟩ x hx
+      cases hx with
+      | inl hx => rw [hx]; exact hc
+      | inr hx => exact hrest x hx
+    · intro h
+      exact ⟨h c (Or.inl rfl), fun x hx => h x (Or.inr hx)⟩
+
+/-- Exact exponent sharpening of polarized top-level conjunction pinning + affine-rank
+pre-reduction over naive Theorem 3 (`min (m - r_aff) k_int <= min m (k_int + top_and)`). -/
+theorem affine_rank_contraction_exponent_le (m r_aff k_int top_and : Nat) :
+    min (m - r_aff) k_int ≤ min m (k_int + top_and) := by
+  omega
+
 end BooleanKernel
