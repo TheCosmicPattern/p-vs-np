@@ -107,15 +107,35 @@ Dissolving discrete Boolean curvature order by order ($\Delta^2f$, $\Delta^3f$) 
 Non-commutativity alone is not hardness, and local clause syndromes do not determine repair distance: affine ($\Delta^2=0$), quadratic ($\Delta^3=0$, capped at $n/2$), and solvable $D_3$ programs all contract cleanly, while $3$-SAT ($\Delta^3\ne0$), exponential $t$-blind trades ($\|\delta\|_1\ge2^{t+1}$), and perfect $A_5$ commutator curvature mark the exact scene boundary of $\mathcal P$ versus $\mathcal{NP}$.
 \end{inwords}
 
+\section{Complement-polarized Horn closure, ten-polarity gate closure, and dual minimal packing}
+Reading a Boolean relation $R\subseteq\{0,1\}^n$ through its omitted joint locus $O=\{0,1\}^n\setminus R$ rather than gate-by-gate size bounds exposes why single-polarity closure collapses to $\mathcal P$ while complement-coupled closure captures arbitrary $k$-CNF relations with zero hallucinations.
+
+% \uses{thm:p_law2_collapse,thm:p_curvature_tiers}
+\begin{theorem}[Complement-polarized zero hallucination, ten-polarity gate closure, and SAT dual packing; Unconditional]\label{thm:p_ten_interrogative_eversion}
+\mbox{}
+\begin{enumerate}
+\item[(a)] \emph{Dimension-free polarized Horn exactness vs.\ exponential hallucination:} Lifting every $x\in R\subseteq\{0,1\}^n$ to $\iota(x)=(x,\mathbf1_n\oplus x)\in\{0,1\}^{2n}$, closing under bitwise conjunction, and intersecting with the anti-diagonal $\{u\oplus v=\mathbf1_n\}$ recovers $R$ with identically zero spurious words for every $n$ and every $R$. By contrast, on $k$-block $1$-in-$3$ SAT ($R_k=\{100,010,001\}^k$, $|R_k|=3^k$), unpolarized positive Horn closure generates $|\mathrm{Horn}_+(R_k)|=4^k+1$ states, an exponential hallucination ratio $(4/3)^k+3^{-k}\to\infty$.
+\item[(b)] \emph{Ten-polarity $3$-reader Boolean gate closure:} Among the $16$ two-input Boolean functions, the $6$ affine functions reconstruct $(a,b)\in\{0,1\}^2$ in $12$ unordered pairs; among the $10$ genuinely two-input functions, $0$ pairs reconstruct $(a,b)$, while $64$ unordered triples reconstruct $(a,b)$ and partition under the order-$8$ polarity group $D_4$ (input swap, output negation, input negation) into exactly $10$ orbits ($6$ of size~$8$, $4$ of size~$4$).
+\item[(c)] \emph{Dual variable/clause minimal packing and linear displacement:} On the $4$-variable, $4$-clause $3$-SAT ten-interrogative scene, Reiter minimal hitting sets return both dual size-$4$ packings (variables versus omitted-relation clauses, the latter exhibiting target-without-source fiber compression), while exact rational Gram projection certifies $\operatorname{dist}(f_{\mathrm{SAT}},W_{\deg\le1})^2=3>0$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) On each bit coordinate, $(a\wedge b)\oplus(\neg a\wedge\neg b)=1$ holds if and only if $a=b$; hence $\iota(u)\wedge\iota(v)$ lies on the anti-diagonal iff $u=v$, so conjunction adds no new anti-diagonal points. For $R_k$, taking conjunctions of distinct elements within any subset of blocks produces $000$ in those blocks independently, giving $4^k$ words plus the empty conjunction $\mathbf1_{3k}$, totaling $4^k+1$. (b) Direct enumeration over all $\binom{10}{2}=45$ pairs and $\binom{10}{3}=120$ triples verifies $0$ injective pairs, $64$ injective triples, and $10$ $D_4$-orbits. (c) Exact rational Gram solution on $\{1,x_0,x_1,x_2,x_3\}$ gives $\|f_{\mathrm{SAT}}\|^2-b^\top G^{-1}b=3$, and exact transversal computation yields both size-$4$ packings.
+\end{proof}
+
+\begin{inwords}
+Single-polarity Horn inference stays polynomial only by hallucinating exponentially many phantom solutions on $1$-in-$3$ SAT; pairing every variable with its scene complement removes every phantom word across all dimensions, while ten genuinely two-input gates require three-way closure forming ten polarity classes.
+\end{inwords}
+
 \section{Open complexity frontier}\label{sec:open}
 
-% \uses{thm:p_law2_collapse,thm:p_contraction,prop:p_telescope,thm:p_curvature_tiers}
+% \uses{thm:p_law2_collapse,thm:p_contraction,prop:p_telescope,thm:p_curvature_tiers,thm:p_ten_interrogative_eversion}
 \begin{remark}[Exact Open Frontier; Open]\label{open:p_vs_np_endpoint}
 Either construct a uniform, non-relativizing, non-naturalized, non-algebrizing semantic potential $I_n$ realizing superpolynomial $L(n)/B(n)$ on $N_r(\mathrm{SAT}_n)$ past the $O(n)$ affine-collapse ceiling (proving $\mathcal P\ne\mathcal{NP}$ via Proposition~\ref{prop:p_telescope}), or construct a uniform polynomial-time contraction of the Cook witness fold past the $C_\wedge(V)\ge m$ threshold (proving $\mathcal P=\mathcal{NP}$).
 \end{remark}
 
 \section*{Verification}
-The pure-\texttt{Init} Lean~4 kernel (\path{lean/BooleanKernel/IncidenceAndCollapse.lean}, zero \texttt{sorry}, zero external dependencies) verifies the Mac~Lane 2-cocycle identity, additive gauge annihilation, origin-shift coboundary involution, exact Law-2 XOR vanishing and AND polar form, AND hyperplane collapse, Tier-2 quadratic $\Delta^3=0$ vs.\ Tier-3 clause $\Delta^3=1$, the non-functional 3-CNF syndrome fiber, and shared-DAG gate-budget telescoping. The verifier (\path{explore/verification/verify_boolean_collapse_and_contraction.py}) checks `P1`--`P5`: all 256 3-variable splits, defect ranks through $r=5$, bent vs.\ parity polar rank, 20-bit AND-gate SAT/UNSAT contraction cross-checked with Z3 SMT, early-forget/U59 failing twins, 3-tier curvature, $t$-blind trades, and $D_3$ vs.\ $A_5$ commutator closure.
+The pure-\texttt{Init} Lean~4 kernel (\path{lean/BooleanKernel/IncidenceAndCollapse.lean}, zero \texttt{sorry}, zero external dependencies) verifies the Mac~Lane 2-cocycle identity, additive gauge annihilation, origin-shift coboundary involution, exact Law-2 XOR vanishing and AND polar form, AND hyperplane collapse, Tier-2 quadratic $\Delta^3=0$ vs.\ Tier-3 clause $\Delta^3=1$, the non-functional 3-CNF syndrome fiber, the dimension-free complement-polarized Horn zero-hallucination theorem, the ten-two-input zero-closing-pair theorem, and shared-DAG gate-budget telescoping. The verifiers (\path{explore/verification/verify_boolean_collapse_and_contraction.py} and \path{explore/verification/verify_ten_interrogative_eversion.py}) check `P1`--`P6`: all 256 3-variable splits, defect ranks through $r=5$, bent vs.\ parity polar rank, 20-bit AND-gate SAT/UNSAT contraction cross-checked with Z3 SMT, early-forget/U59 failing twins, 3-tier curvature, $t$-blind trades, $D_3$ vs.\ $A_5$ commutator closure, exponential Horn hallucination separation, ten-polarity gate orbits, and 3-SAT dual minimal packings.
 
 \begin{thebibliography}{9}
 \bibitem{BGS} T.~Baker, J.~Gill, and R.~Solovay, \emph{Relativizations of the $\mathcal P=?\, \mathcal{NP}$ question}, SIAM J.\ Comput.\ \textbf{4} (1975), 431--442.

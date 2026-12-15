@@ -26,12 +26,17 @@
       "name": "Three-tier Boolean curvature dissolution, t-blind trade floor, and D3 vs. A5 boundary",
       "standing": "unconditional",
       "deps": ["thm:p_law2_collapse"]
+    },
+    "thm:p_ten_interrogative_eversion": {
+      "name": "Complement-polarized Horn zero hallucination, ten-polarity gate closure, and SAT dual minimal packing",
+      "standing": "unconditional",
+      "deps": ["thm:p_law2_collapse", "thm:p_curvature_tiers"]
     }
   },
   "open": {
     "open:p_vs_np_endpoint": {
       "statement": "Superpolynomial non-relativizing/non-naturalized potential past the O(n) collapse ceiling (P != NP) or polynomial contraction past C_and >= m (P = NP).",
-      "deps": ["thm:p_law2_collapse", "thm:p_contraction", "prop:p_telescope", "thm:p_curvature_tiers"]
+      "deps": ["thm:p_law2_collapse", "thm:p_contraction", "prop:p_telescope", "thm:p_curvature_tiers", "thm:p_ten_interrogative_eversion"]
     }
   }
 }
