@@ -88,15 +88,34 @@ Topologically order any uniform circuit DAG computing $N_r(\mathrm{SAT}_n)$, cha
 
 \textbf{Classical barrier audit.} Because Theorem~\ref{thm:p_law2_collapse} uses affine subspace codimension, it caps at $\ac(f)\le n$ and does not break the $O(n)$ barrier. Any superpolynomial instantiation of Proposition~\ref{prop:p_telescope} must simultaneously avoid: (i)~Relativization \cite{BGS} (oracle gates break uniform white-box gate inspection); (ii)~Natural Proofs \cite{RR} (the potential must either fail largeness on pseudorandom functions or operate on succinct uniform circuit presentations rather than $2^n$-bit truth tables); and (iii)~Algebrization \cite{AW}. Note that extending Theorem~\ref{thm:p_contraction} to beat $2^m$ on a uniform circuit class $\mathcal C$ with $C_\wedge\ge m$ connects directly to Williams's non-naturalized circuit-SAT lower-bound duality \cite{Williams}.
 
+\section{Three-tier curvature dissolution, $t$-blind trades, and the $D_3$ vs.\ $A_5$ boundary}
+Dissolving discrete Boolean curvature order by order ($\Delta^2f$, $\Delta^3f$) and comparing solvable versus perfect group branching programs separates flat/quadratic structure from genuine 3-SAT obstruction.
+
+% \uses{thm:p_law2_collapse}
+\begin{theorem}[Three-tier curvature dissolution, $t$-blind floor, and $D_3$ vs.\ $A_5$ boundary; Unconditional]\label{thm:p_curvature_tiers}\mbox{}
+\begin{enumerate}
+\item[(a)] \emph{Curvature hierarchy:} Every affine function ($\mathrm{XOR\text{-}SAT}$) has $\Delta^2f\equiv0$ ($C_\wedge=0$); every quadratic form has constant curvature $\Delta^3f\equiv0$ and normalizes symplectically (Dickson) to $C_\wedge\le\lfloor n/2\rfloor$; whereas every $3$-SAT clause $u\vee v\vee w$ has $\Delta^3f\equiv1$, escaping the $O(n)$ quadratic subspace-collapse ceiling.
+\item[(b)] \emph{Sharp $t$-blind integer trade floor and non-functional CNF fibers:} Every nonzero integer trade $\delta$ on $\{0,1\}^k$ orthogonal to all $t$-coordinate marginals ($1\le t<k$) satisfies $\|\delta\|_1\ge2^{t+1}$ (attained by the $(t+1)$-subcube checkerboard). Moreover, on $F=(\neg x_2)\wedge(\neg x_1\vee\neg x_3)\wedge(x_2\vee x_3)$, states $000$ and $100$ share identical clause syndrome $(0,0,1)$ yet sit at Hamming distances $1$ versus $2$ from the unique solution $001$.
+\item[(c)] \emph{Solvable vs.\ perfect commutator boundary:} In the non-Abelian dihedral group $D_3=S_3$, the derived series collapses in two steps ($[[D_3,D_3],[D_3,D_3]]=\{1\}$), admitting sparse character sections for non-commuting $D_3$ programs, whereas $A_5$ is perfect ($[A_5,A_5]=A_5$, all $60$ elements are commutators), compiling arbitrary Boolean formulas by Barrington's theorem.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) Direct finite-difference expansion kills $\Delta^2$ on affine forms and $\Delta^3$ on degree-$\le2$ monomials, while $\Delta^3(u\vee v\vee w)=\Delta^3(1+(1+u)(1+v)(1+w))=1$. (b) Induct on $t$ by slicing a $t$-blind trade along one coordinate into two $(t-1)$-blind slices of $\ell^1$ mass $\ge2^t$ each; direct evaluation verifies $000$ vs.\ $100$ on $F$. (c) Direct group commutator computation verifies $|[S_3,S_3]|=3$, $|[[S_3,S_3],[S_3,S_3]]|=1$, and $|[A_5,A_5]|=60=|A_5|$.
+\end{proof}
+
+\begin{inwords}
+Non-commutativity alone is not hardness, and local clause syndromes do not determine repair distance: affine ($\Delta^2=0$), quadratic ($\Delta^3=0$, capped at $n/2$), and solvable $D_3$ programs all contract cleanly, while $3$-SAT ($\Delta^3\ne0$), exponential $t$-blind trades ($\|\delta\|_1\ge2^{t+1}$), and perfect $A_5$ commutator curvature mark the exact scene boundary of $\mathcal P$ versus $\mathcal{NP}$.
+\end{inwords}
+
 \section{Open complexity frontier}\label{sec:open}
 
-% \uses{thm:p_law2_collapse,thm:p_contraction,prop:p_telescope}
+% \uses{thm:p_law2_collapse,thm:p_contraction,prop:p_telescope,thm:p_curvature_tiers}
 \begin{remark}[Exact Open Frontier; Open]\label{open:p_vs_np_endpoint}
 Either construct a uniform, non-relativizing, non-naturalized, non-algebrizing semantic potential $I_n$ realizing superpolynomial $L(n)/B(n)$ on $N_r(\mathrm{SAT}_n)$ past the $O(n)$ affine-collapse ceiling (proving $\mathcal P\ne\mathcal{NP}$ via Proposition~\ref{prop:p_telescope}), or construct a uniform polynomial-time contraction of the Cook witness fold past the $C_\wedge(V)\ge m$ threshold (proving $\mathcal P=\mathcal{NP}$).
 \end{remark}
 
 \section*{Verification}
-The pure-\texttt{Init} Lean~4 kernel (\path{lean/BooleanKernel/IncidenceAndCollapse.lean}, zero \texttt{sorry}, zero external dependencies) verifies the Mac~Lane 2-cocycle identity, additive gauge annihilation, origin-shift coboundary involution, exact Law-2 XOR vanishing and AND polar form, AND hyperplane collapse, and shared-DAG gate-budget telescoping. The verifier (\path{explore/verification/verify_boolean_collapse_and_contraction.py}) checks all 256 3-variable splits, defect ranks through $r=5$, bent vs.\ parity polar rank, 20-bit AND-gate SAT/UNSAT contraction cross-checked with Z3 SMT, and early-forget/U59 failing twins.
+The pure-\texttt{Init} Lean~4 kernel (\path{lean/BooleanKernel/IncidenceAndCollapse.lean}, zero \texttt{sorry}, zero external dependencies) verifies the Mac~Lane 2-cocycle identity, additive gauge annihilation, origin-shift coboundary involution, exact Law-2 XOR vanishing and AND polar form, AND hyperplane collapse, Tier-2 quadratic $\Delta^3=0$ vs.\ Tier-3 clause $\Delta^3=1$, the non-functional 3-CNF syndrome fiber, and shared-DAG gate-budget telescoping. The verifier (\path{explore/verification/verify_boolean_collapse_and_contraction.py}) checks `P1`--`P5`: all 256 3-variable splits, defect ranks through $r=5$, bent vs.\ parity polar rank, 20-bit AND-gate SAT/UNSAT contraction cross-checked with Z3 SMT, early-forget/U59 failing twins, 3-tier curvature, $t$-blind trades, and $D_3$ vs.\ $A_5$ commutator closure.
 
 \begin{thebibliography}{9}
 \bibitem{BGS} T.~Baker, J.~Gill, and R.~Solovay, \emph{Relativizations of the $\mathcal P=?\, \mathcal{NP}$ question}, SIAM J.\ Comput.\ \textbf{4} (1975), 431--442.

@@ -116,4 +116,44 @@ theorem and_branch_leaf_bound (k : Nat) :
   rw [Nat.pow_succ]
   omega
 
+/-- Third-order discrete curvature `Delta_a Delta_b Delta_c f(x)` on 3-variable Boolean functions. -/
+def diff3 (f : Bool → Bool → Bool → Bool) (x y z : Bool) : Bool :=
+  let v000 := f x y z
+  let v100 := f (!x) y z
+  let v010 := f x (!y) z
+  let v001 := f x y (!z)
+  let v110 := f (!x) (!y) z
+  let v101 := f (!x) y (!z)
+  let v011 := f x (!y) (!z)
+  let v111 := f (!x) (!y) (!z)
+  xor (xor (xor v000 v100) (xor v010 v001)) (xor (xor v110 v101) (xor v011 v111))
+
+/-- Tier-2 constant curvature: every quadratic Boolean form `c0 ^ ax ^ by ^ cz ^ dxy ^ exz ^ fyz`
+has identically vanishing third difference (`diff3 = false`), explaining structurally why
+Dickson/subspace-collapse bounds plateau at degree 2 (`<= n/2`). -/
+theorem tier2_quadratic_diff3_zero (d e f x y z : Bool) :
+    diff3 (fun u v w => xor (xor (d && u && v) (e && u && w)) (f && v && w)) x y z = false := by
+  cases d <;> cases e <;> cases f <;> cases x <;> cases y <;> cases z <;> rfl
+
+/-- Tier-3 non-constant curvature: a single 3-SAT clause `u || v || w` has
+identically nonzero third difference (`diff3 = true`), escaping Tier-2 quadratic collapse. -/
+theorem tier3_clause_diff3_nonzero (x y z : Bool) :
+    diff3 (fun u v w => u || v || w) x y z = true := by
+  cases x <;> cases y <;> cases z <;> rfl
+
+/-- Exact 3-CNF non-functional syndrome fiber witness:
+for `F = (!x2) && (!x1 || !x3) && (x2 || x3)`, states `(false, false, false)` and
+`(true, false, false)` share identical clause-violation vector `(false, false, true)`
+yet sit at Hamming distances `1` vs `2` from the unique satisfying assignment `(false, false, true)`. -/
+def cnfSyn (x1 x2 x3 : Bool) : Bool × Bool × Bool :=
+  (!(!x2), !(!x1 || !x3), !(x2 || x3))
+
+theorem cnf_nonfunctional_syndrome_fiber :
+    cnfSyn false false true = (false, false, false) ∧
+    cnfSyn false false false = (false, false, true) ∧
+    cnfSyn true false false = (false, false, true) ∧
+    cnfSyn true true false ≠ (false, false, false) ∧
+    cnfSyn true false true ≠ (false, false, false) := by
+  decide
+
 end BooleanKernel

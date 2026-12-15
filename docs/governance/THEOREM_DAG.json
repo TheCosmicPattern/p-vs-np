@@ -21,12 +21,17 @@
       "name": "Semantic-potential DAG telescoping bridge",
       "standing": "conditional",
       "deps": ["thm:p_incidence"]
+    },
+    "thm:p_curvature_tiers": {
+      "name": "Three-tier Boolean curvature dissolution, t-blind trade floor, and D3 vs. A5 boundary",
+      "standing": "unconditional",
+      "deps": ["thm:p_law2_collapse"]
     }
   },
   "open": {
     "open:p_vs_np_endpoint": {
       "statement": "Superpolynomial non-relativizing/non-naturalized potential past the O(n) collapse ceiling (P != NP) or polynomial contraction past C_and >= m (P = NP).",
-      "deps": ["thm:p_law2_collapse", "thm:p_contraction", "prop:p_telescope"]
+      "deps": ["thm:p_law2_collapse", "thm:p_contraction", "prop:p_telescope", "thm:p_curvature_tiers"]
     }
   }
 }

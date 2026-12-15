@@ -28,6 +28,7 @@ python3 -B examples/worked_run.py    # < 0.1s concrete tour + failing twins
 | `thm:p_law2_collapse` | Law-2 multiplicative-complexity affine-collapse bound $C_\wedge(f) \ge \operatorname{ac}(f)$ | **unconditional** | Lean 4 (`law2_affine_zero`, `law2_and_exact_polar`, `law2_and_hyperplane_collapse`) + `P2` |
 | `thm:p_contraction` | Deterministic `AND`-gate witness-fold contraction $O(2^{\min(m, C_\wedge)})$ | **unconditional** | Lean 4 (`and_branch_leaf_bound`) + Z3 `P3` |
 | `prop:p_telescope` | Shared-DAG semantic-potential telescoping bridge | **conditional** | Lean 4 (`gate_budget_telescope`) + `P4` |
+| `thm:p_curvature_tiers` | 3-tier curvature dissolution ($\Delta^2, \Delta^3$), $t$-blind $2^{t+1}$ floor, non-functional CNF fiber, & $D_3$ vs. $A_5$ | **unconditional** | Lean 4 (`tier2_quadratic_diff3_zero`, `tier3_clause_diff3_nonzero`, `cnf_nonfunctional_syndrome_fiber`) + `P5` |
 | `open:p_vs_np_endpoint` | Superpolynomial non-naturalized potential past $O(n)$ or poly contraction past $C_\wedge \ge m$ | **open** | Explicitly isolated (`LTX-0` enforced) |
 
 ---
