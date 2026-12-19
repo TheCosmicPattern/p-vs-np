@@ -1,14 +1,16 @@
-# Boolean Incidence Transport, Law-2 Affine Collapse & AND-Gate Contraction for P vs. NP
+# P versus NP — Boolean circuits, nonlinear gates and witness search
 
-Reading a Boolean function by its first derivatives at the all-ones corner splits $B_r = \mathbb{F}_2[x_1,\dots,x_r]/(x_i^2 - x_i)$ losslessly into $(N_r(f), J_r(f))$ without losing circuit complexity, yet linear section defects can be gauged away completely in $O(r)$ gates (`Theorem 1`). Moving to the **Law-2 flat additivity defect** $\mathcal{K}_f(u,v) = f(u+v) \oplus f(u) \oplus f(v) \oplus f(0)$ (`Relational Distinction`, Theorem 2) isolates `AND`-gate nonlinearity cleanly from free `XOR`/`NOT` gates, yielding both an exact multiplicative-complexity lower bound and an exact deterministic sub-$2^m$ Circuit-SAT contraction.
+**A circuit with 20 witness variables and six AND gates needs at most 64 affine branches, not 1,048,576 individual assignments.** Free XOR and NOT gates preserve affine structure; the nonlinear gates determine the branching budget.
 
-> **Verify everything locally in one command:** `./verify_all.sh` (manifest + exact $\mathbb{F}_2$ & Z3 SMT verifiers with failing twins + pure-`Init` Lean 4 kernel + `tectonic` `0pt` overfull build + `LTX-0` claim-typing gate + SVG Theorem DAG).
+The mathematical result is an exact affine-partition bound and deterministic circuit-SAT algorithm exponential in the smaller of witness dimension and multiplicative complexity. The general polynomial-time or superpolynomial-lower-bound question remains open. The example separates the size of the represented scene from the number of relations needed to decide this instance.
 
----
+[Work a small example](examples/worked_run.py) · [Paper](arxiv_submission/Boolean_Residual.tex) · [Review and verification](FOR_REVIEWERS.md) · [Open statements](OPEN_STATEMENTS.md)
 
-**Workshop connection.** The [unrestricted source-arity theorem](https://github.com/TheCosmicPattern/axioms/blob/main/axioms/residual_closure.md#source-arity-and-retained-return) distinguishes one output bit, direct native forbidden-partial arity, and reconstruction with auxiliary gates. Binary implementation is not evidence that the source relation is pairwise; nor does native arity alone establish a circuit lower bound. [Shared atlas](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#when-the-missing-relation-becomes-the-next-calculation).
+Verify: `./verify_all.sh` (Lean 4, Z3 and exact binary arithmetic, manifest, PDF and theorem ledger).
 
-## 1. The Four Pillars
+<a id="1-the-four-pillars"></a>
+
+## 1. Results and examples
 
 1. **Lossless incidence split, origin coboundary & additive gauge (`Theorem 1`):** $\Phi_\epsilon(f) = (N_\epsilon(f), J_r(f))$ is a complexity-preserving bijection (`C(N_0(f)) <= c C(f) + O(r)`), empty-product origin $e_1(0) = 1$ shifts $e_0(0) = 0$ by the exact coboundary $\mathbf{1}_{\{s=0\}}$, and the additive section $\ell(s) = \sum_{i\in s} x_i$ annihilates all linear defects in $O(r)$ gates.
 2. **Law-2 multiplicative-complexity affine-collapse bound (`Theorem 2`):** Any shared circuit DAG with $k$ `AND` gates (unlimited `XOR`/`NOT` gates and fanout!) partitions $\mathbb{F}_2^n$ into at most $2^k$ affine subspaces of codimension $\le k$ on every one of which $\mathcal{K}_f \equiv 0$, yielding $C_\wedge(f) \ge \max(\operatorname{ac}(f), \lceil\log_2 \chi_{\mathrm{aff}}(f)\rceil)$ (exact on `PARITY_n` $= 0$ and bent symplectic quadratic forms $= n/2$).
@@ -43,3 +45,5 @@ python3 -B examples/worked_run.py    # < 0.1s concrete tour + failing twins
 - **Reviewer Guide:** [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md) · **Scene Audit:** [`SCENE.md`](SCENE.md) · **Open Frontier:** [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md)
 - **Pure-`Init` Lean 4 Kernel:** [`lean/BooleanKernel/IncidenceAndCollapse.lean`](lean/BooleanKernel/IncidenceAndCollapse.lean)
 - **Verifier:** [`explore/verification/verify_boolean_collapse_and_contraction.py`](explore/verification/verify_boolean_collapse_and_contraction.py)
+
+[Explore connected scenes](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#where-does-the-argument-still-have-to-cross-scales) · [Workshop map](https://github.com/TheCosmicPattern/TheCosmicPattern).
