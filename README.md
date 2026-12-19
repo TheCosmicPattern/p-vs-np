@@ -6,6 +6,8 @@ Reading a Boolean function by its first derivatives at the all-ones corner split
 
 ---
 
+**Workshop connection.** The [unrestricted source-arity theorem](https://github.com/TheCosmicPattern/axioms/blob/main/axioms/residual_closure.md#source-arity-and-retained-return) distinguishes one output bit, direct native forbidden-partial arity, and reconstruction with auxiliary gates. Binary implementation is not evidence that the source relation is pairwise; nor does native arity alone establish a circuit lower bound. [Shared atlas](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#when-the-missing-relation-becomes-the-next-calculation).
+
 ## 1. The Four Pillars
 
 1. **Lossless incidence split, origin coboundary & additive gauge (`Theorem 1`):** $\Phi_\epsilon(f) = (N_\epsilon(f), J_r(f))$ is a complexity-preserving bijection (`C(N_0(f)) <= c C(f) + O(r)`), empty-product origin $e_1(0) = 1$ shifts $e_0(0) = 0$ by the exact coboundary $\mathbf{1}_{\{s=0\}}$, and the additive section $\ell(s) = \sum_{i\in s} x_i$ annihilates all linear defects in $O(r)$ gates.
