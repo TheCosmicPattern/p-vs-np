@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """tools/build_pages.py -- Generate static GitHub Pages landing page with live SVG theorem DAG."""
 from __future__ import annotations
+
+if not __debug__:
+    raise SystemExit("Refuse optimized Python: all checks must remain active.")
+
 import argparse
 import html
 import json
@@ -36,9 +40,9 @@ def _render_svg(dag: dict) -> str:
     for lv in by_layer:
         by_layer[lv].sort()
 
-    col_w, row_h = 195, 58
+    col_w, row_h = max(195, 8 * max(map(len, combined)) + 55), 58
     pad_x, pad_y = 24, 28
-    box_w, box_h = 160, 38
+    box_w, box_h = col_w - 35, 38
     max_rows = max((len(v) for v in by_layer.values()), default=1)
     n_cols = max(by_layer.keys(), default=0) + 1
     width = pad_x * 2 + n_cols * col_w
@@ -92,7 +96,7 @@ def _render_svg(dag: dict) -> str:
 
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
-        f'width="100%" style="max-width:{width}px;background:#fff;border:1px solid #e2e8f0;border-radius:8px">'
+        f'width="{width}" height="{height}" style="background:#fff;border:1px solid #e2e8f0;border-radius:8px">'
         + "".join(edges)
         + "".join(boxes)
         + "</svg>"
@@ -113,16 +117,20 @@ def main() -> int:
             f"<td><strong>{html.escape(meta['standing'])}</strong></td></tr>"
         )
     for k, meta in dag.get("open", {}).items():
+        statement = " ".join(filter(None, (meta["statement"], meta.get("consequence"))))
         rows.append(
             f"<tr><td><code>{html.escape(k)}</code></td>"
-            f"<td>{html.escape(meta['statement'])}</td>"
+            f"<td>{html.escape(statement)}</td>"
             f"<td><strong>open</strong></td></tr>"
         )
 
     page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>{html.escape(dag['problem'])}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
+figure{{overflow:auto;margin:0}}
+td{{overflow-wrap:anywhere}}
 body{{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;max-width:960px;margin:2rem auto;padding:0 1.2rem;color:#0f172a;line-height:1.55}}
 table{{border-collapse:collapse;width:100%;margin:1.2rem 0}}
 th,td{{border:1px solid #cbd5e1;padding:0.55rem 0.75rem;text-align:left}}
@@ -131,17 +139,18 @@ code{{background:#f1f5f9;padding:0.12rem 0.32rem;border-radius:4px}}
 a.btn{{display:inline-block;padding:0.5rem 0.9rem;background:#0f172a;color:#fff;text-decoration:none;border-radius:6px;margin-right:0.6rem}}
 </style></head><body>
 <h1>{html.escape(dag['problem'])}</h1>
-<p><a class="btn" href="{html.escape(pdf_name)}">Compiled Manuscript PDF</a></p>
+<p><a class="btn" href="{html.escape(pdf_name)}">Read the paper (PDF)</a> <a href="OPEN_STATEMENTS.txt">Read the open question (plain text with formulas)</a></p>
 <h2>Theorem Dependency Graph</h2>
-{_render_svg(dag)}
+<figure><figcaption>Each line connects a prerequisite on the left to a claim on the right. Dashed lines lead into the open question. The table below gives the status of each claim.</figcaption>{_render_svg(dag)}</figure>
 <h2>Claim Standing Table</h2>
 <table><thead><tr><th>Label</th><th>Statement</th><th>Standing</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>
-<p>Reproduce everything locally in one command: <code>./verify_all.sh</code></p>
+<p>Run <code>./verify_all.sh</code> from a checkout to reproduce the finite checks, build the Lean proofs and compile the paper. The open question above still requires a mathematical argument.</p>
 </body></html>
 """
     out = Path(args.outdir)
     out.mkdir(parents=True, exist_ok=True)
+    (out / "OPEN_STATEMENTS.txt").write_bytes((ROOT / "OPEN_STATEMENTS.md").read_bytes())
     (out / "index.html").write_text(page, encoding="utf-8")
     print(f"PAGES PASS: wrote {out / 'index.html'}")
     return 0
