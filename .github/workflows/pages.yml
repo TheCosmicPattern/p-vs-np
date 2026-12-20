@@ -26,6 +26,27 @@ jobs:
           cd "$scratch"
           python3 -B tools/build_pages.py --outdir valid
           test -s valid/index.html
+          python3 -B - <<'PY'
+          import json
+          from xml.etree import ElementTree as ET
+          from tools import build_pages
+
+          dag = json.loads(build_pages.DAG_PATH.read_text())
+          svg = ET.fromstring(build_pages._render_svg(dag))
+          # Preserve the source dependencies, every table link, the dash and the line count.
+          line, *others = svg.findall("{*}line")
+          target = next(other for other in others
+                        if (other.get("x2"), other.get("y2")) != (line.get("x2"), line.get("y2")))
+          for key in ("x2", "y2"):
+              line.set(key, target.attrib[key])
+          try:
+              build_pages.check_drawn_prerequisites(ET.tostring(svg, encoding="unicode"), dag)
+          except ValueError as error:
+              if "Diagram prerequisites differ" not in str(error):
+                  raise
+          else:
+              raise SystemExit("A line to the wrong claim passed the figure check")
+          PY
           claim=$(python3 - <<'PY'
           import json
           from pathlib import Path
