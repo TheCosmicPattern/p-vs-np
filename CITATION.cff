@@ -1,5 +1,7 @@
 cff-version: 1.2.0
-message: "If you use these theorems, Lean 4 proofs, or verifiers, please cite this repository."
+message: "Cite the paper when discussing a theorem. For a reproduced calculation or Lean build, also give the Git commit you ran."
+url: "https://thecosmicpattern.github.io/p-vs-np/"
+repository-code: "https://github.com/TheCosmicPattern/p-vs-np"
 title: "Lossless Boolean Incidence Transport, Law-2 Affine Collapse, and Exact AND-Gate Witness-Fold Contraction"
 authors:
   - name: "TheCosmicPattern"
