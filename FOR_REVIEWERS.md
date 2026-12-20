@@ -21,6 +21,6 @@
 
 None logged on initial release (2026-12-14).
 
-## Outside reports
+## Questions and verification reports
 
-External counterexamples and barrier audits are tracked here and via [the issue templates](https://github.com/TheCosmicPattern/p-vs-np/issues/new/choose). None logged yet.
+The [issue list](https://github.com/TheCosmicPattern/p-vs-np/issues) includes questions opened by the project. For a reproducibility report, include the commit, command, input and expected result. For example, if the submission check passes despite a missing companion, name the source file and the copy the check should have required. [Report a verification discrepancy or a mathematical objection.](https://github.com/TheCosmicPattern/p-vs-np/issues/new/choose)
