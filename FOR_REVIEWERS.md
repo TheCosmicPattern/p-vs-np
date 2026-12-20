@@ -1,4 +1,4 @@
-# Guide for Reviewers (10-Minute Audit)
+# Review: results, questions and evidence
 
 ## Ward 1 — Unconditional Results
 1. **Pure-`Init` Lean 4 Kernel (`12` build jobs, `< 3s`, zero Mathlib, zero `sorry`, `warningAsError = true`):**
@@ -16,3 +16,11 @@
    Subspace codimension on $\mathbb{F}_2^n$ is bounded above by $n$, so $\operatorname{ac}(f) \le n$ caps at linear lower bounds ($n/2$ on bent quadratic forms). The theorem explains *why* every subspace-collapse invariant stalls at $O(n)$ while cleanly separating nonlinear `AND` gates from `PARITY` (`0`).
 3. **How do the three classical barriers (BGS, RR, AW) apply?**
    Audited explicitly in Section 3 of `Boolean_Residual.tex`: white-box `AND`-gate contraction (`Theorem 3`) operates directly on circuit DAG structure rather than black-box truth tables or oracles, matching the exact regime of Williams's circuit-SAT lower-bound duality if pushed past $C_\wedge(V) \ge m$.
+
+## Errata
+
+None logged on initial release (2026-12-14).
+
+## Outside reports
+
+External counterexamples and barrier audits are tracked here and via [the issue templates](https://github.com/TheCosmicPattern/p-vs-np/issues/new/choose). None logged yet.

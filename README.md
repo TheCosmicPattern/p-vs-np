@@ -4,7 +4,7 @@
 
 The mathematical result is an exact affine-partition bound and deterministic circuit-SAT algorithm exponential in the smaller of witness dimension and multiplicative complexity. For every quadratic Boolean function, [half the alternating polar rank is the exact AND complexity](SCENE.md#close-the-entire-quadratic-scene-exact-and-complexity-from-polar-rank), even with higher-degree intermediate gates. Accepted affine cells also admit [exact joint counts and independent-prior probabilities](SCENE.md#retain-the-simultaneous-accepted-witnesses-in-an-affine-contraction) through their actual constraint ranks and free dimensions. The general polynomial-time or superpolynomial-lower-bound question remains open. The example separates the size of the represented scene from the number of relations needed to decide this instance.
 
-[Work a small example](examples/worked_run.py) · [Paper](arxiv_submission/Boolean_Residual.tex) · [Review and verification](FOR_REVIEWERS.md) · [Open statements](OPEN_STATEMENTS.md)
+[Work a small example](examples/worked_run.py) · [Paper](arxiv_submission/Boolean_Residual.tex) · [Review, corrections and reports](FOR_REVIEWERS.md) · [Open statements](OPEN_STATEMENTS.md)
 
 Verify: `./verify_all.sh` (Lean 4, Z3 and exact binary arithmetic, manifest, PDF and theorem ledger).
 
