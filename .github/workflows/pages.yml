@@ -28,10 +28,8 @@ jobs:
         run: python3 -B examples/worked_run.py
       - name: Install tectonic
         uses: wtfjoke/setup-tectonic@v3
-      - name: Compile manuscript PDF
-        run: |
-          mkdir -p _site
-          tectonic --outdir _site arxiv_submission/Boolean_Residual.tex
+      - name: Verify and stage the manuscript PDF
+        run: python3 -B tools/sop_gate.py --latex
       - name: Build static landing page and SVG theorem DAG
         run: python3 -B tools/build_pages.py --outdir _site
       - uses: actions/upload-pages-artifact@v3

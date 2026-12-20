@@ -129,6 +129,9 @@ def main() -> int:
             missing = (nodes.keys() | opn.keys()) - emitted
             if missing:
                 raise ValueError(f"Registered claims missing from compiled paper: {sorted(missing)}")
+            site = ROOT / "_site"
+            site.mkdir(exist_ok=True)
+            shutil.copyfile(pdf_out, site / pdf_out.name)
             print(f"LTX-4 PASS: tectonic compiled {pdf_out.name} ({pdf_out.stat().st_size} bytes, 0 overfull > 1pt, 0 undef refs).")
     return 0
 
