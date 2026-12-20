@@ -19,6 +19,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Reject an unpublished change to the diagram's prerequisites
+        run: |
+          scratch=$(mktemp -d)
+          git archive HEAD | tar -x -C "$scratch"
+          cd "$scratch"
+          python3 -B tools/build_pages.py --outdir valid
+          test -s valid/index.html
+          claim=$(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("docs/governance/THEOREM_DAG.json")
+          dag = json.loads(path.read_text())
+          key, claim = next(iter(dag["open"].items()))
+          claim["deps"].pop()
+          path.write_text(json.dumps(dag))
+          print(key)
+          PY
+          )
+          if python3 -B tools/build_pages.py --outdir invalid 2>error.log; then exit 1; fi
+          grep -i 'dependency mismatch' error.log | grep -F "$claim"
+          test ! -e invalid/index.html
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

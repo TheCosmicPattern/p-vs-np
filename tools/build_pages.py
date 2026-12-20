@@ -10,6 +10,11 @@ import html
 import json
 from pathlib import Path
 
+if __package__:
+    from . import sop_gate
+else:
+    import sop_gate
+
 ROOT = Path(__file__).resolve().parent.parent
 DAG_PATH = ROOT / "docs" / "governance" / "THEOREM_DAG.json"
 
@@ -108,6 +113,8 @@ def main() -> int:
     parser.add_argument("--outdir", default="_site")
     args = parser.parse_args()
     dag = json.loads(DAG_PATH.read_text(encoding="utf-8"))
+    paper = (ROOT / dag["paper"]).read_text(encoding="utf-8")
+    sop_gate.validate_claims(dag, paper)
     pdf_name = Path(dag["paper"]).stem + ".pdf"
     rows = []
     for k, meta in dag.get("nodes", {}).items():
