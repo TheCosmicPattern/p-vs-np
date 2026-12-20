@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """tools/check_tex_parity.py -- Check arxiv_submission/anc/ exact byte parity and TeX structure."""
 from __future__ import annotations
+
+if not __debug__:
+    raise SystemExit("Refuse optimized Python: all checks must remain active.")
+
 import json
 from pathlib import Path
 import sys
@@ -18,6 +22,8 @@ def main() -> int:
 
     anc_dir = ROOT / "arxiv_submission" / "anc"
     anc_files = sorted(p for p in anc_dir.glob("*.py"))
+    sources = {f.name for f in (ROOT / "explore/verification").glob("*.py")}
+    assert sources == {f.name for f in anc_files}, "Companion file sets differ"
     assert anc_files, "arxiv_submission/anc/ must contain at least one companion verifier"
     for anc in anc_files:
         src = ROOT / "explore" / "verification" / anc.name
