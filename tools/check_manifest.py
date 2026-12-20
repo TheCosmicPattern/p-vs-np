@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/check_manifest.py -- Verify every tracked repo file is listed in docs/governance/MANIFEST.txt."""
+"""Compare the release manifest with the working files and, in a checkout, the Git index."""
 from __future__ import annotations
 import os
 from pathlib import Path
@@ -14,15 +14,15 @@ IGNORE_FILES = {".DS_Store"}
 
 def collect_files() -> set[str]:
     found: set[str] = set()
-    for p in ROOT.rglob("*"):
-        if not p.is_symlink() and p.is_dir():
-            continue
-        rel = p.relative_to(ROOT)
-        if any(part in IGNORE_DIRS for part in rel.parts):
-            continue
-        if rel.name in IGNORE_FILES or rel.suffix == ".pyc":
-            continue
-        found.add(rel.as_posix())
+    for directory, dirs, files in os.walk(ROOT):
+        parent = Path(directory)
+        dirs[:] = [name for name in dirs if name not in IGNORE_DIRS]
+        # os.walk lists links to directories here even when it does not follow them.
+        links = [name for name in dirs if (parent / name).is_symlink()]
+        for name in files + links:
+            if name in IGNORE_DIRS or name in IGNORE_FILES or Path(name).suffix == ".pyc":
+                continue
+            found.add((parent / name).relative_to(ROOT).as_posix())
     return found
 
 
