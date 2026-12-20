@@ -10,6 +10,15 @@ import subprocess
 import sys
 import tempfile
 
+if not __debug__:
+    raise SystemExit("Refuse optimized Python: verification requires active assertions.")
+
+HEADER = re.compile(
+    r"^%[ \t]*\\uses\{(?P<deps>[^}\n]*)\}\s*"
+    r"\\begin\{(?P<env>theorem|proposition|corollary|lemma|remark)\}"
+    r"\[[^\n]+; (?P<standing>Open|Measured|Conditional|Unconditional)\]"
+    r"\\label\{(?P<key>[^}\n]+)\}", re.M)
+
 ROOT = Path(__file__).resolve().parent.parent
 DAG_PATH = ROOT / "docs" / "governance" / "THEOREM_DAG.json"
 
@@ -34,15 +43,7 @@ def check_acyclic(all_deps: dict[str, list[str]]) -> None:
         dfs(k)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--latex", action="store_true")
-    args = parser.parse_args()
-
-    dag = json.loads(DAG_PATH.read_text(encoding="utf-8"))
-    tex_path = ROOT / dag["paper"]
-    text = tex_path.read_text(encoding="utf-8")
-
+def validate_claims(dag, text):
     nodes = dag.get("nodes", {})
     opn = dag.get("open", {})
     all_deps: dict[str, list[str]] = {}
@@ -52,42 +53,56 @@ def main() -> int:
         all_deps[k] = list(meta.get("deps", []))
     check_acyclic(all_deps)
 
-    # LTX-0 & LTX-1: check every node & open label exists with matching % \uses{} and honest standing
-    for k, meta in nodes.items():
-        label_pat = rf"\\label\{{{re.escape(k)}\}}"
-        m = re.search(label_pat, text)
-        assert m, f"LTX-0 FAIL: missing \\label{{{k}}} in {tex_path.name}"
-        window = text[max(0, m.start() - 260):m.end() + 40]
-        standing = meta["standing"].lower()
-        assert standing in window.lower(), f"LTX-0 FAIL: standing {standing!r} not declared near \\label{{{k}}}"
-        um = re.search(r"%\s*\\uses\{([^}]*)\}", window)
-        assert um, f"LTX-1 FAIL: missing % \\uses{{...}} above \\label{{{k}}}"
-        tex_deps = [d.strip() for d in um.group(1).split(",") if d.strip()]
-        assert sorted(tex_deps) == sorted(meta.get("deps", [])), (
-            f"LTX-1 FAIL: \\uses{{{tex_deps}}} != DAG deps {meta.get('deps', [])} for {k}"
-        )
+    # Bind the standing and dependencies to this declaration, as in the BSD gate.
+    declarations = list(HEADER.finditer(text))
+    environments = re.findall(r"(?m)^[ \t]*\\begin\{(?:theorem|proposition|corollary|lemma|remark)\}", text)
+    if len(declarations) != len(environments):
+        raise ValueError("A declaration lacks its dependencies, standing or label")
+    labels = [match["key"] for match in declarations]
+    if nodes.keys() & opn.keys() or sorted(labels) != sorted(all_deps):
+        raise ValueError("The declared labels must match the graph exactly once")
+    for match in declarations:
+        key = match["key"]
+        expected = "open" if key in opn else nodes[key]["standing"].lower()
+        if (match["standing"].lower() != expected or (key in opn) != (expected == "open")
+                or (key in opn) != (match["env"] == "remark")):
+            raise ValueError(f"Wrong standing for {key}: graph says {expected}, paper says {match['standing']}")
+        if text.count(r"\label{" + key + "}") != 1:
+            raise ValueError(f"Repeated label {key}")
+        deps = [d.strip() for d in match["deps"].split(",") if d.strip()]
+        if sorted(deps) != sorted(all_deps[key]) or len(set(deps)) != len(deps):
+            raise ValueError(f"Dependency mismatch or repeated dependency at {key}")
 
-    for k, meta in opn.items():
-        label_pat = rf"\\label\{{{re.escape(k)}\}}"
-        m = re.search(label_pat, text)
-        assert m, f"LTX-0 FAIL: open target \\label{{{k}}} missing in {tex_path.name}"
-        window = text[max(0, m.start() - 260):m.end() + 40]
-        assert "open" in window.lower(), f"LTX-0 FAIL: open target {k} must be explicitly marked Open"
-        assert "unconditional" not in window.lower(), f"LTX-0 FAIL: open target {k} must not claim Unconditional"
-        um = re.search(r"%\s*\\uses\{([^}]*)\}", window)
-        assert um, f"LTX-1 FAIL: missing % \\uses{{...}} above open target \\label{{{k}}}"
-        tex_deps = [d.strip() for d in um.group(1).split(",") if d.strip()]
-        assert sorted(tex_deps) == sorted(meta.get("deps", [])), (
-            f"LTX-1 FAIL: \\uses{{{tex_deps}}} != DAG deps {meta.get('deps', [])} for {k}"
-        )
 
-    print(f"LTX-0/1 PASS: {len(nodes)} proved/measured/conditional + {len(opn)} open node(s) verified acyclic & typed.")
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--latex", action="store_true")
+    args = parser.parse_args()
+
+    dag = json.loads(DAG_PATH.read_text(encoding="utf-8"))
+    tex_path = ROOT / dag["paper"]
+    text = tex_path.read_text(encoding="utf-8")
+    validate_claims(dag, text)
+
+    # This spelling used to pass when the gate searched the title by substring.
+    changed = text.replace("; Unconditional]" + r"\label{", "; Conditional]" + r"\label{", 1)
+    if changed != text:
+        try:
+            validate_claims(dag, changed)
+        except ValueError as error:
+            if not str(error).startswith("Wrong standing for "):
+                raise
+        else:
+            raise ValueError("Accepted a theorem whose declared standing changed")
+    nodes, opn = dag["nodes"], dag["open"]
+
+    print(f"LTX-0/1 PASS: {len(nodes)} theorem and proposition declarations and "
+          f"{len(opn)} open declarations match their graph labels, standings and dependencies.")
 
     if args.latex:
         tectonic = shutil.which("tectonic")
         if not tectonic:
-            print("LTX-4 SKIP: tectonic not found on PATH.")
-            return 0
+            raise SystemExit("LTX-4 requires tectonic when --latex is requested.")
         with tempfile.TemporaryDirectory() as td:
             res = subprocess.run(
                 [tectonic, "--outdir", td, str(tex_path)],
