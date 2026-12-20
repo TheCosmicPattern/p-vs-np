@@ -6,7 +6,7 @@ if not __debug__:
     raise SystemExit("Refuse optimized Python: all checks must remain active.")
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import html
 import json
 from pathlib import Path
@@ -47,13 +47,33 @@ def _render_svg(dag: dict) -> str:
     for lv in by_layer:
         by_layer[lv].sort()
 
-    col_w, row_h = max(195, 8 * max(map(len, combined)) + 55), 58
-    pad_x, pad_y = 24, 28
-    box_w, box_h = col_w - 35, 38
+    # Give each connection its own port on each box. Edges crossing an
+    # intermediate layer run on separate tracks above the claim boxes.
+    incoming = {k: sorted(meta["deps"]) for k, meta in combined.items()}
+    outgoing = {k: [] for k in combined}
+    for target in sorted(combined):
+        for source in incoming[target]:
+            outgoing[source].append(target)
+    routes = [(source, target) for target in sorted(combined) for source in incoming[target]]
+    bridges = sorted((edge for edge in routes if layers[edge[1]] - layers[edge[0]] > 1),
+                     key=lambda edge: (layers[edge[1]] - layers[edge[0]], edge))
+    tracks = {edge: 16 + 10 * (len(bridges) - i - 1) for i, edge in enumerate(bridges)}
+    gutters = defaultdict(list)
+    for edge in routes:
+        source, target = edge
+        gutters[layers[source]].append(edge)
+        if edge in tracks:
+            gutters[layers[target] - 1].append(edge)
+    box_w = max(160, 8 * max(map(len, combined)) + 20)
+    max_ports = max(max(len(incoming[k]), len(outgoing[k])) for k in combined)
+    box_h = max(40, 8 * (1 + max_ports))
+    col_w = box_w + max(35, 8 * (1 + max(map(len, gutters.values()), default=0)))
+    row_h = box_h + 24
+    pad_x, pad_y = 24, 28 + 10 * len(bridges)
     max_rows = max((len(v) for v in by_layer.values()), default=1)
     n_cols = max(by_layer.keys(), default=0) + 1
     width = pad_x * 2 + n_cols * col_w
-    height = pad_y * 2 + max_rows * row_h
+    height = pad_y + 28 + max_rows * row_h
 
     pos: dict[str, tuple[int, int]] = {}
     for lv, keys in by_layer.items():
@@ -62,19 +82,29 @@ def _render_svg(dag: dict) -> str:
             pos[k] = (pad_x + lv * col_w, pad_y + y_off + i * row_h)
 
     edges: list[str] = []
-    for k, meta in combined.items():
-        x2, y2 = pos[k]
-        is_open = k in opn
-        for d in meta.get("deps", []):
-            if d in pos:
-                x1, y1 = pos[d]
-                stroke = "#d97706" if is_open else "#64748b"
-                dash = ' stroke-dasharray="4,3"' if is_open else ""
-                edges.append(
-                    f'<line x1="{x1 + box_w}" y1="{y1 + box_h // 2}" '
-                    f'x2="{x2}" y2="{y2 + box_h // 2}" '
-                    f'stroke="{stroke}" stroke-width="1.4"{dash} opacity="0.8"/>'
-                )
+    for edge in routes:
+        source, target = edge
+        x1, y1 = pos[source]
+        x2, y2 = pos[target]
+        x1 += box_w
+        # Stagger left and right ports so horizontal strokes from opposite
+        # sides of one gutter remain distinguishable even on aligned boxes.
+        y1 += 4 * (box_h // 8 - len(outgoing[source]) + 1) + 8 * outgoing[source].index(target)
+        y2 += 4 * (box_h // 8 - len(incoming[target]) + 1) + 8 * incoming[target].index(source) + 2
+        leave = x1 + 8 * (1 + gutters[layers[source]].index(edge))
+        points = [(x1, y1), (leave, y1)]
+        if edge in tracks:
+            enter = x2 - col_w + box_w + 8 * (1 + gutters[layers[target] - 1].index(edge))
+            points.extend([(leave, tracks[edge]), (enter, tracks[edge]), (enter, y2)])
+        else:
+            points.append((leave, y2))
+        points.append((x2, y2))
+        coords = " ".join(f"{x},{y}" for x, y in points)
+        stroke = "#d97706" if target in opn else "#64748b"
+        dash = ' stroke-dasharray="4,3"' if target in opn else ""
+        title = html.escape(f"{source} → {target}")
+        edges.append(f'<polyline points="{coords}" fill="none" stroke="{stroke}" '
+                     f'stroke-width="1.4"{dash}><title>{title}</title></polyline>')
 
     boxes: list[str] = []
     for k, (x, y) in pos.items():
@@ -96,7 +126,7 @@ def _render_svg(dag: dict) -> str:
             f'<a href="#{html.escape(k)}" aria-label="{html.escape(title)}"><title>{html.escape(title)}</title>'
             f'<rect x="{x}" y="{y}" width="{box_w}" height="{box_h}" rx="7" '
             f'fill="{fill}" stroke="{stroke}" stroke-width="1.5"/>'
-            f'<text x="{x + box_w // 2}" y="{y + 23}" text-anchor="middle" '
+            f'<text x="{x + box_w // 2}" y="{y + box_h // 2 + 4}" text-anchor="middle" '
             f'font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" '
             f'font-weight="600" fill="{fg}">{html.escape(k)}</text></a>'
         )
@@ -139,17 +169,38 @@ def check_drawn_prerequisites(diagram: str, dag: dict) -> None:
         return matches[0]
 
     drawn = Counter()
-    for line in svg.findall("{*}line"):
-        x1, y1, x2, y2 = (float(line.attrib[k]) for k in ("x1", "y1", "x2", "y2"))
+    segments = []
+    for line in svg.findall("{*}polyline"):
+        points = [tuple(map(float, xy.split(","))) for xy in line.attrib["points"].split()]
+        src = at_edge(*points[0], 1)
+        dst = at_edge(*points[-1], 0)
         style = line.get("stroke-dasharray", "none")
         if style not in ("none", "4,3"):
             raise ValueError(f"Unrecognized diagram line style: {style}")
-        drawn[at_edge(x1, y1, 1), at_edge(x2, y2, 0), style != "none"] += 1
+        drawn[src, dst, style != "none"] += 1
+        segments.extend((src, dst, a, b) for a, b in zip(points, points[1:]))
     expected = Counter((dep, label, label in dag["open"])
                        for label, claim in claims.items() for dep in claim["deps"])
     if drawn != expected:
         raise ValueError(f"Diagram prerequisites differ: missing {list((expected - drawn).elements())}, "
                          f"unexpected {list((drawn - expected).elements())}")
+    occupied = defaultdict(list)
+    for src, dst, (x1, y1), (x2, y2) in segments:
+        if (x1, y1) == (x2, y2):
+            continue
+        if x1 != x2 and y1 != y2:
+            raise ValueError(f"Unexpected diagonal segment from {src} to {dst}")
+        for label, (left, right, top, bottom) in boxes.items():
+            if (max(x1, x2) > left and min(x1, x2) < right and
+                    max(y1, y2) > top and min(y1, y2) < bottom):
+                raise ValueError(f"Route from {src} to {dst} crosses box {label}")
+        horizontal = y1 == y2
+        key = ("horizontal", y1) if horizontal else ("vertical", x1)
+        lo, hi = sorted((x1, x2) if horizontal else (y1, y2))
+        for start, end, other in occupied[key]:
+            if other != (src, dst) and max(lo, start) < min(hi, end):
+                raise ValueError(f"Overlapping strokes on {src} to {dst} and {other}")
+        occupied[key].append((lo, hi, (src, dst)))
 
 
 def main() -> int:

@@ -34,11 +34,12 @@ jobs:
           dag = json.loads(build_pages.DAG_PATH.read_text())
           svg = ET.fromstring(build_pages._render_svg(dag))
           # Preserve the source dependencies, every table link, the dash and the line count.
-          line, *others = svg.findall("{*}line")
-          target = next(other for other in others
-                        if (other.get("x2"), other.get("y2")) != (line.get("x2"), line.get("y2")))
-          for key in ("x2", "y2"):
-              line.set(key, target.attrib[key])
+          line, *others = svg.findall("{*}polyline")
+          original = line.attrib["points"].split()
+          wrong_end = next(end for other in others
+                           if (end := other.attrib["points"].split()[-1]).split(",")[0]
+                           != original[-1].split(",")[0])
+          line.set("points", " ".join(original[:-1] + [wrong_end]))
           try:
               build_pages.check_drawn_prerequisites(ET.tostring(svg, encoding="unicode"), dag)
           except ValueError as error:
@@ -46,6 +47,23 @@ jobs:
                   raise
           else:
               raise SystemExit("A line to the wrong claim passed the figure check")
+          line.set("points", " ".join(original))
+
+          # Keep both true endpoints but send a long route behind another box.
+          bridge = next(edge for edge in svg.findall("{*}polyline")
+                        if len(edge.attrib["points"].split()) == 6)
+          points = [p.split(",") for p in bridge.attrib["points"].split()]
+          box = next(r for r in svg.findall(".//{*}rect")
+                     if int(points[2][0]) < int(r.get("x")) < int(points[3][0]))
+          points[2][1] = points[3][1] = str(int(box.get("y")) + int(box.get("height")) // 2)
+          bridge.set("points", " ".join(",".join(p) for p in points))
+          try:
+              build_pages.check_drawn_prerequisites(ET.tostring(svg, encoding="unicode"), dag)
+          except ValueError as error:
+              if "crosses box" not in str(error):
+                  raise
+          else:
+              raise SystemExit("A hidden dependency passed the figure check")
           PY
           claim=$(python3 - <<'PY'
           import json
