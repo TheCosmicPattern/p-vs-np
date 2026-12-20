@@ -91,12 +91,12 @@ def _render_svg(dag: dict) -> str:
             fill, stroke, fg = "#dcfce7", "#15803d", "#14532d"
             title = nodes[k].get("name", k)
         boxes.append(
-            f'<g><title>{html.escape(title)}</title>'
+            f'<a href="#{html.escape(k)}" aria-label="{html.escape(title)}"><title>{html.escape(title)}</title>'
             f'<rect x="{x}" y="{y}" width="{box_w}" height="{box_h}" rx="7" '
             f'fill="{fill}" stroke="{stroke}" stroke-width="1.5"/>'
             f'<text x="{x + box_w // 2}" y="{y + 23}" text-anchor="middle" '
             f'font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" '
-            f'font-weight="600" fill="{fg}">{html.escape(k)}</text></g>'
+            f'font-weight="600" fill="{fg}">{html.escape(k)}</text></a>'
         )
 
     return (
@@ -117,18 +117,27 @@ def main() -> int:
     sop_gate.validate_claims(dag, paper)
     pdf_name = Path(dag["paper"]).stem + ".pdf"
     rows = []
-    for k, meta in dag.get("nodes", {}).items():
+    claims = {**dag["nodes"], **dag["open"]}
+    for k, meta in claims.items():
+        is_open = k in dag["open"]
+        title = meta["statement"] if is_open else meta["name"]
+        statement = (f'<a href="{html.escape(pdf_name)}#nameddest={html.escape(k)}">'
+                     f'{html.escape(title)}</a>')
+        if is_open:
+            statement += "".join(f"<p>{html.escape(meta[field])}</p>"
+                                 for field in ("target", "consequence") if meta.get(field))
+        links = []
+        for dep in meta["deps"]:
+            related = claims[dep]
+            name = related.get("name") or related["statement"]
+            links.append(f'<li><a href="#{html.escape(dep)}">{html.escape(name)}</a></li>')
+        if links:
+            label = "Results used to formulate the open question" if is_open else "Prerequisites"
+            statement += f"<details><summary>{label} ({len(links)})</summary><ul>{''.join(links)}</ul></details>"
+        standing = "open" if is_open else meta["standing"]
         rows.append(
-            f"<tr><td><code>{html.escape(k)}</code></td>"
-            f"<td>{html.escape(meta['name'])}</td>"
-            f"<td><strong>{html.escape(meta['standing'])}</strong></td></tr>"
-        )
-    for k, meta in dag.get("open", {}).items():
-        statement = " ".join(filter(None, (meta["statement"], meta.get("consequence"))))
-        rows.append(
-            f"<tr><td><code>{html.escape(k)}</code></td>"
-            f"<td>{html.escape(statement)}</td>"
-            f"<td><strong>open</strong></td></tr>"
+            f'<tr id="{html.escape(k)}"><th scope="row"><code>{html.escape(k)}</code></th>'
+            f"<td>{statement}</td><td><strong>{html.escape(standing)}</strong></td></tr>"
         )
 
     page = f"""<!doctype html>
@@ -137,7 +146,8 @@ def main() -> int:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 figure{{overflow:auto;margin:0}}
-td{{overflow-wrap:anywhere}}
+td,th{{overflow-wrap:anywhere}}
+tr:target{{outline:2px solid #2563eb}}
 body{{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;max-width:960px;margin:2rem auto;padding:0 1.2rem;color:#0f172a;line-height:1.55}}
 table{{border-collapse:collapse;width:100%;margin:1.2rem 0}}
 th,td{{border:1px solid #cbd5e1;padding:0.55rem 0.75rem;text-align:left}}
@@ -148,7 +158,7 @@ a.btn{{display:inline-block;padding:0.5rem 0.9rem;background:#0f172a;color:#fff;
 <h1>{html.escape(dag['problem'])}</h1>
 <p><a class="btn" href="{html.escape(pdf_name)}">Read the paper (PDF)</a> <a href="OPEN_STATEMENTS.txt">Read the open question (plain text with formulas)</a></p>
 <h2>Theorem Dependency Graph</h2>
-<figure><figcaption>Each line connects a prerequisite on the left to a claim on the right. Dashed lines lead into the open question. The table below gives the status of each claim.</figcaption>{_render_svg(dag)}</figure>
+<figure><figcaption>Select a label to see the claim and its prerequisites. Its title opens the corresponding passage in the PDF. Dashed lines run from results to the open question they help formulate.</figcaption>{_render_svg(dag)}</figure>
 <h2>Claim Standing Table</h2>
 <table><thead><tr><th>Label</th><th>Statement</th><th>Standing</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>

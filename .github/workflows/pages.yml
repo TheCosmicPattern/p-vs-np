@@ -53,6 +53,30 @@ jobs:
         run: python3 -B tools/sop_gate.py --latex
       - name: Build static landing page and SVG theorem DAG
         run: python3 -B tools/build_pages.py --outdir _site
+      - name: Install PDF destination inspector
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Check each claim link against the compiled paper
+        run: |
+          python3 - <<'PY'
+          import json, re, subprocess
+          from pathlib import Path
+          dag = json.loads(Path("docs/governance/THEOREM_DAG.json").read_text())
+          labels = set(dag["nodes"]) | set(dag["open"])
+          pdf = Path("_site") / Path(dag["paper"]).with_suffix(".pdf").name
+          info = subprocess.check_output(["pdfinfo", "-dests", pdf], text=True)
+          destinations = set(re.findall(r'"([^"]+)"$', info, re.MULTILINE))
+          page = Path("_site/index.html").read_text()
+          claims = {**dag["nodes"], **dag["open"]}
+          for label in sorted(labels):
+              row, = re.findall(fr'<tr id="{re.escape(label)}">(.*?)</tr>', page, re.DOTALL)
+              prerequisites = re.findall(r'href="#([^"]+)"', row)
+              if sorted(prerequisites) != sorted(claims[label]["deps"]):
+                  raise SystemExit(f"Incorrect prerequisite links for {label}")
+              links = re.findall(r'href="([^"]*#nameddest=[^"]+)"', row)
+              if label not in destinations or links != [f"{pdf.name}#nameddest={label}"]:
+                  raise SystemExit(f"Missing or misdirected paper link for {label}")
+          print(f"Verified {len(labels)} claim destinations")
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
