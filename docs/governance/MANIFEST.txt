@@ -3,6 +3,7 @@
 .github/ISSUE_TEMPLATE/verification_failure.yml
 .github/workflows/pages.yml
 .gitignore
+AGENTS.md
 CITATION.cff
 ERRATA.md
 FOR_REVIEWERS.md

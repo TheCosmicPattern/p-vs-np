@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 """worked_run.py -- <0.1s concrete tour of Law-2 multiplicative collapse & AND-gate SAT contraction."""
+
+if not __debug__:
+    raise SystemExit("Refuse optimized Python: all checks must remain active.")
+
 from pathlib import Path
 import sys
 
