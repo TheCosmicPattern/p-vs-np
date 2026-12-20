@@ -15,7 +15,7 @@ IGNORE_FILES = {".DS_Store"}
 def collect_files() -> set[str]:
     found: set[str] = set()
     for p in ROOT.rglob("*"):
-        if p.is_dir():
+        if not p.is_symlink() and p.is_dir():
             continue
         rel = p.relative_to(ROOT)
         if any(part in IGNORE_DIRS for part in rel.parts):
