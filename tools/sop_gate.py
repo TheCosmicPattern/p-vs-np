@@ -44,6 +44,8 @@ def check_acyclic(all_deps: dict[str, list[str]]) -> None:
 
 
 def validate_claims(dag, text):
+    # Dependency declarations use TeX comments as metadata.
+    text = re.sub(r"(^%[ \t]*\\uses\{[^{}\n]*\}[ \t]*$|\\[^\n])|%[^\n]*", r"\1", text, flags=re.M)
     nodes = dag.get("nodes", {})
     opn = dag.get("open", {})
     all_deps: dict[str, list[str]] = {}
@@ -105,7 +107,7 @@ def main() -> int:
             raise SystemExit("LTX-4 requires tectonic when --latex is requested.")
         with tempfile.TemporaryDirectory() as td:
             res = subprocess.run(
-                [tectonic, "--outdir", td, str(tex_path)],
+                [tectonic, "--keep-intermediates", "--outdir", td, str(tex_path)],
                 capture_output=True,
                 text=True,
                 check=False,
@@ -122,6 +124,11 @@ def main() -> int:
             assert not bad, f"LTX-4 FAIL: overfull hbox > 1.0pt detected: {bad}\n{combined}"
             pdf_out = Path(td) / (tex_path.stem + ".pdf")
             assert pdf_out.exists() and pdf_out.stat().st_size > 10_000, "LTX-4 FAIL: missing or tiny PDF"
+            aux = (Path(td) / (tex_path.stem + ".aux")).read_text()
+            emitted = set(re.findall(r"(?m)^\\newlabel\{([^{}]+)\}", aux))
+            missing = (nodes.keys() | opn.keys()) - emitted
+            if missing:
+                raise ValueError(f"Registered claims missing from compiled paper: {sorted(missing)}")
             print(f"LTX-4 PASS: tectonic compiled {pdf_out.name} ({pdf_out.stat().st_size} bytes, 0 overfull > 1pt, 0 undef refs).")
     return 0
 
