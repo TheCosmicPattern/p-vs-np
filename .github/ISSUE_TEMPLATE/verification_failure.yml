@@ -1,11 +1,12 @@
 name: Verification Failure
-description: Report a failure in ./verify_all.sh, Lean 4, Arb, or Tectonic.
+description: Report a failure while setting up or running this paper’s verification suite.
 labels: ["verification"]
 body:
   - type: input
     id: stage
     attributes:
-      label: Failing Stage (1/5 through 5/5)
+      label: Where did verification stop?
+      description: Include the stage printed by ./verify_all.sh, or the setup step if the suite never started.
     validations:
       required: true
   - type: textarea

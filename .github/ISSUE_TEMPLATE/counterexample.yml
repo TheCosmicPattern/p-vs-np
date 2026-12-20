@@ -5,8 +5,9 @@ body:
   - type: input
     id: label
     attributes:
-      label: Theorem or Proposition Label
-      placeholder: "e.g. thm:one_half_closure"
+      label: Which passage or claim?
+      description: A theorem label, section, figure, or quotation identifies the passage.
+      placeholder: "e.g. thm:p_incidence"
     validations:
       required: true
   - type: textarea
