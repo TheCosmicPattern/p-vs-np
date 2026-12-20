@@ -1,17 +1,18 @@
 name: Verification Failure
-description: Report a failure while setting up or running this paper’s verification suite.
+description: Report a setup failure, a failed check, or a check that accepted an incorrect result.
 labels: ["verification"]
 body:
   - type: input
     id: stage
     attributes:
-      label: Where did verification stop?
-      description: Include the stage printed by ./verify_all.sh, or the setup step if the suite never started.
+      label: Which version and command reproduce the result?
+      description: Include the release or commit and the command you ran. For a setup failure, give the first failing step.
     validations:
       required: true
   - type: textarea
     id: output
     attributes:
-      label: Exact Command Output
+      label: What happened, and what did you expect?
+      description: Include the relevant output. For an incorrect pass, give the input or file change it accepted and the discrepancy the check missed.
     validations:
       required: true
