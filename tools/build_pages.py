@@ -169,11 +169,14 @@ def check_drawn_prerequisites(diagram: str, dag: dict) -> None:
         return matches[0]
 
     drawn = Counter()
+    incorrect_titles = []
     segments = []
     for line in svg.findall("{*}polyline"):
         points = [tuple(map(float, xy.split(","))) for xy in line.attrib["points"].split()]
         src = at_edge(*points[0], 1)
         dst = at_edge(*points[-1], 0)
+        if line.findtext("{*}title") != f"{src} → {dst}":
+            incorrect_titles.append((src, dst))
         style = line.get("stroke-dasharray", "none")
         if style not in ("none", "4,3"):
             raise ValueError(f"Unrecognized diagram line style: {style}")
@@ -184,6 +187,8 @@ def check_drawn_prerequisites(diagram: str, dag: dict) -> None:
     if drawn != expected:
         raise ValueError(f"Diagram prerequisites differ: missing {list((expected - drawn).elements())}, "
                          f"unexpected {list((drawn - expected).elements())}")
+    if incorrect_titles:
+        raise ValueError(f"Edge title differs from its drawn prerequisite: {incorrect_titles}")
     occupied = defaultdict(list)
     for src, dst, (x1, y1), (x2, y2) in segments:
         if (x1, y1) == (x2, y2):

@@ -49,6 +49,19 @@ jobs:
               raise SystemExit("A line to the wrong claim passed the figure check")
           line.set("points", " ".join(original))
 
+          # A tooltip from a different line can name two real claims.
+          title = line.find("{*}title")
+          original_title = title.text
+          title.text = others[0].findtext("{*}title")
+          try:
+              build_pages.check_drawn_prerequisites(ET.tostring(svg, encoding="unicode"), dag)
+          except ValueError as error:
+              if "Edge title differs" not in str(error):
+                  raise
+          else:
+              raise SystemExit("A tooltip naming a different prerequisite passed")
+          title.text = original_title
+
           # Keep both true endpoints but send a long route behind another box.
           bridge = next(edge for edge in svg.findall("{*}polyline")
                         if len(edge.attrib["points"].split()) == 6)
