@@ -11,3 +11,9 @@ name = "BooleanKernel"
 [[lean_exe]]
 name = "check"
 root = "Main"
+
+[[require]]
+name = "residual_obstruction"
+git = "https://github.com/TheCosmicPattern/relational-distinction.git"
+rev = "6b99c9660ee1581d21a85a3135f0e681f2da6dd7"
+subDir = "lean"
