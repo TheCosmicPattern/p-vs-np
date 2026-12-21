@@ -13,7 +13,7 @@
 1. **Does this claim to solve $\mathcal{P}$ vs. $\mathcal{NP}$?**
    **No.** `open:p_vs_np_endpoint` is explicitly typed `open` and enforced by `LTX-0`.
 2. **Why does `Theorem 2` (`Law-2 affine collapse`) not immediately prove superlinear lower bounds?**
-   Subspace codimension on $\mathbb{F}_2^n$ is bounded above by $n$, so $\operatorname{ac}(f) \le n$ caps at linear lower bounds ($n/2$ on bent quadratic forms). The theorem explains *why* every subspace-collapse invariant stalls at $O(n)$ while cleanly separating nonlinear `AND` gates from `PARITY` (`0`).
+   Subspace codimension on $\mathbb{F}_2^n$ is bounded above by $n$, so $\mathrm{ac}(f) \le n$ caps at linear lower bounds ($n/2$ on bent quadratic forms). The theorem explains *why* every subspace-collapse invariant stalls at $O(n)$ while cleanly separating nonlinear `AND` gates from `PARITY` (`0`).
 3. **How do the three classical barriers (BGS, RR, AW) apply?**
    Audited explicitly in Section 3 of `Boolean_Residual.tex`: white-box `AND`-gate contraction (`Theorem 3`) operates directly on circuit DAG structure rather than black-box truth tables or oracles, matching the exact regime of Williams's circuit-SAT lower-bound duality if pushed past $C_\wedge(V) \ge m$.
 
