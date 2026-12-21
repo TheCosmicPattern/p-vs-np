@@ -32,7 +32,7 @@ theorem mac_lane_2cocycle (e : Int → Int) (a b c : Int) :
   omega
 
 /-- Adding any additive map `l` (`l(a+b) = l a + l b`) leaves the 2-cocycle invariant;
-in particular, changing to an additive section kills the defect identically. -/
+replacing e altogether by l is a different operation (next lemma). -/
 theorem gauge_shift_preserves_defect (e l : Int → Int)
     (hl : ∀ x y, l (x + y) = l x + l y) (a b : Int) :
     defect (fun y => e y - l y) a b = defect e a b := by
@@ -167,7 +167,7 @@ theorem polarized_horn_bit_antidiagonal (a b : Bool) :
 across arbitrary bit-width `n` (`List Bool`), the pairwise AND of two lifted states
 `(u, !u)` and `(v, !v)` survives projection onto the anti-diagonal iff `u = v`.
 Consequently, complement-polarized Horn closure introduces ZERO phantom words on
-EVERY binary relation `R <= {0, 1}^n`. -/
+positive-width binary relations on `R <= {0, 1}^n`. -/
 def antiDiagAnd : List Bool → List Bool → Bool
   | [], [] => true
   | a :: as, b :: bs => (xor (a && b) ((!a) && (!b))) && antiDiagAnd as bs
@@ -198,7 +198,7 @@ theorem one_in_3_horn_strict_growth (k : Nat) :
 
 /-- Exhaustive pure-Init verification of the Ten-Polarity 3-Reader Boolean Gate Closure Law:
 among the 10 genuinely 2-input Boolean truth functions (4-bit masks outside `{0,15,3,12,5,10}`),
-NO pair is injective on `{0,1}^2` (0 closing pairs), while 64 triples are injective. -/
+NO pair is injective on `{0,1}^2` (0 closing pairs), the triple enumeration is separate in P6. -/
 def isTwoInputGate (g : Nat) : Bool :=
   g < 16 && g != 0 && g != 15 && g != 3 && g != 12 && g != 5 && g != 10
 
@@ -242,5 +242,36 @@ pre-reduction over naive Theorem 3 (`min (m - r_aff) k_int <= min m (k_int + top
 theorem affine_rank_contraction_exponent_le (m r_aff k_int top_and : Nat) :
     min (m - r_aff) k_int ≤ min m (k_int + top_and) := by
   omega
+
+/-- A translated AND leaf has zero intrinsic defect even though evaluating
+the ambient polar form on two points of that leaf can return true. -/
+theorem translated_and_leaf (u v : Bool) :
+    law2Defect (fun x y => x && y) true false true true = true ∧
+    law2Defect (fun _ y => true && y) false u false v = false := by
+  cases u <;> cases v <;> decide
+
+/-- Shared edge color in a two-by-two component. -/
+theorem orbit_color_return (row col : Bool) :
+    xor row (xor row col) = col ∧ xor col (xor row col) = row := by
+  cases row <;> cases col <;> decide
+
+/-- Three-of-four Boolean incidence obstruction: any subset `S ⊆ F_2^2` containing
+    `(false, false)` that omits exactly one pair (`|S| = 3`) is never closed under
+    coordinatewise XOR (`3 ∤ 4`), so it cannot be realized by an affine/XOR relation. -/
+theorem three_of_four_incidence_non_affine (S : Bool × Bool → Bool)
+    (h0 : S (false, false) = true)
+    (h3 : (if S (false, false) then 1 else 0) +
+          (if S (false, true)  then 1 else 0) +
+          (if S (true,  false) then 1 else 0) +
+          (if S (true,  true)  then 1 else 0) = 3) :
+    ∃ a b : Bool × Bool, S a = true ∧ S b = true ∧ S (xor a.1 b.1, xor a.2 b.2) = false := by
+  rw [h0] at h3
+  cases h01 : S (false, true) <;>
+  cases h10 : S (true, false) <;>
+  cases h11 : S (true, true) <;>
+  simp [h01, h10, h11] at h3
+  · exact ⟨(true, false), (true, true), h10, h11, by simpa using h01⟩
+  · exact ⟨(false, true), (true, true), h01, h11, by simpa using h10⟩
+  · exact ⟨(false, true), (true, false), h01, h10, by simpa using h11⟩
 
 end BooleanKernel
