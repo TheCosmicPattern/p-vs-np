@@ -1,26 +1,39 @@
-# P versus NP — Boolean circuits, nonlinear gates and witness search
+# P versus NP — Boolean Circuits, Multiplicative Complexity & Witness Contraction
 
-**A circuit with 20 witness variables and six AND gates needs at most 64 affine branches, not 1,048,576 individual assignments.** Free XOR and NOT gates preserve affine structure; the nonlinear gates determine the branching budget.
+> **Navigation:** [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern) › [Scene Atlas: Crossing scales](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#where-does-the-argument-still-have-to-cross-scales) › **`p-vs-np`** · [`SCENE.md`](SCENE.md) · [Worked Example](examples/worked_run.py) · [Open Statements](OPEN_STATEMENTS.md) · Peers: [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) · [`dossiers`](https://github.com/TheCosmicPattern/dossiers) · [`Rubicon`](https://github.com/TheCosmicPattern/Rubicon) · [`axioms`](https://github.com/TheCosmicPattern/axioms)
 
-The mathematical result is an exact affine-partition bound and deterministic circuit-SAT algorithm exponential in the smaller of witness dimension and multiplicative complexity. For every quadratic Boolean function, [half the alternating polar rank is the exact AND complexity](SCENE.md#close-the-entire-quadratic-scene-exact-and-complexity-from-polar-rank), even with higher-degree intermediate gates. Accepted affine cells also admit [exact joint counts and independent-prior probabilities](SCENE.md#retain-the-simultaneous-accepted-witnesses-in-an-affine-contraction) through their actual constraint ranks and free dimensions. The general polynomial-time or superpolynomial-lower-bound question remains open. The example separates the size of the represented scene from the number of relations needed to decide this instance.
+**A circuit with 20 witness variables and six `AND` gates needs at most `64` affine branches, not `1,048,576` individual assignments.** Free `XOR` and `NOT` gates preserve affine structure while nonlinear `AND` gates govern the branching budget — separating the size of a represented Boolean scene from the number of nonlinear relations needed to decide it. Pairs a pure-`Init` Lean 4 kernel, Z3 SMT cross-checks, and an `amsart` manuscript while keeping uniform polynomial/superpolynomial bounds explicitly isolated in [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md).
 
-[Work a small example](examples/worked_run.py) · [Paper](arxiv_submission/Boolean_Residual.tex) · [Review, corrections and reports](FOR_REVIEWERS.md) · [Open statements](OPEN_STATEMENTS.md)
+---
 
-Verify: `./verify_all.sh` (Lean 4, Z3 and exact binary arithmetic, manifest, PDF and theorem ledger).
+## Outstanding Findings
 
-<a id="1-the-four-pillars"></a>
+Every theorem below is verified by Lean 4 and/or Z3 SMT (`./verify_all.sh`); uniform complexity bounds (`P` vs. `NP`) remain explicitly open:
 
-## 1. Results and examples
-
-1. **Lossless incidence split, origin coboundary & additive gauge (`Theorem 1`):** $\Phi_\epsilon(f) = (N_\epsilon(f), J_r(f))$ is a complexity-preserving bijection (`C(N_0(f)) <= c C(f) + O(r)`), empty-product origin $e_1(0) = 1$ shifts $e_0(0) = 0$ by the exact coboundary $\mathbf{1}_{\{s=0\}}$, and the additive section $\ell(s) = \sum_{i\in s} x_i$ annihilates all linear defects in $O(r)$ gates.
-2. **Law-2 multiplicative-complexity affine-collapse bound (`Theorem 2`):** Any shared circuit DAG with $k$ `AND` gates (unlimited `XOR`/`NOT` gates and fanout!) partitions $\mathbb{F}_2^n$ into at most $2^k$ affine subspaces of codimension $\le k$ on every one of which $\mathcal{K}_f \equiv 0$, yielding $C_\wedge(f) \ge \max(\operatorname{ac}(f), \lceil\log_2 \chi_{\mathrm{aff}}(f)\rceil)$ (exact on `PARITY_n` $= 0$ and bent symplectic quadratic forms $= n/2$).
-3. **Deterministic `AND`-gate witness-fold contraction (`Theorem 3`):** Decides $\mathrm{SAT}(x) = 1 + \prod_{w\in\mathbb{F}_2^m}(1 + V(x,w))$ (returning an explicit witness or certifying UNSAT) in deterministic time $O(2^{\min(m, C_\wedge(V))}\operatorname{poly}(|V|))$ via $\mathbb{F}_2$ Gaussian elimination — solving dense 20-variable circuits (`1,048,576` witness leaves) with `6` `AND` gates in `<= 64` leaves (cross-checked against Z3 SMT).
-4. **Semantic-potential telescoping & three-barrier audit (`Proposition 4`):** Exact DAG telescoping $|C_n| \ge L(n)/B(n) - O(r)$ audited explicitly against Relativization (BGS), Natural Proofs (RR), and Algebrization (AW).
+| Finding | Bottom-Line Verified Result | Verification | Source |
+|---|---|---|---|
+| **Exponential Witness Contraction (`Thm 3`)** | Deterministic $\mathbb{F}_2$ Gaussian witness-fold decides circuit-SAT in $O(2^{\min(m, C_\wedge(V))}\operatorname{poly}(\lvert V\rvert))$ — collapsing a dense 20-variable circuit (**`1,048,576` assignments**) with `6` `AND` gates and unlimited `XOR`/`NOT` into **`≤ 64` affine branches** (sharpened by top-conjunction pinning to $O(2^{\min(m-r_{\mathrm{aff}}, k_{\mathrm{int}})})$). | Lean 4 (`and_branch_leaf_bound`, `affine_rank_contraction_exponent_le`) + Z3 `P3, P6` | [`examples/worked_run.py`](examples/worked_run.py) · [`arxiv_submission/Boolean_Residual.tex`](arxiv_submission/Boolean_Residual.tex) |
+| **Exact Quadratic `AND` Complexity (`Thm 2`)** | For **every** quadratic Boolean function — even allowing arbitrary higher-degree intermediate gates — **half the alternating polar rank equals the exact `AND` complexity**, and every $k$-`AND` DAG partitions $\mathbb{F}_2^n$ into $\le 2^k$ affine cells with $\mathcal{K}_f \equiv 0$. | Lean 4 (`law2_and_exact_polar`, `law2_and_hyperplane_collapse`) + `P2` | [`SCENE.md`](SCENE.md#close-the-entire-quadratic-scene-exact-and-complexity-from-polar-rank) |
+| **Zero-Hallucination Polarized Horn (`Thm 6`)** | Complement-polarized Horn lifting eliminates false intersections (`3^k` vs. `4^k + 1`), equips accepted affine cells with exact joint counts & independent-prior probabilities from their actual constraint ranks, and proves 3-tier curvature dissolution ($\Delta^2, \Delta^3$, $t$-blind $2^{t+1}$ floor, $D_3$ vs. $A_5$). | Lean 4 (`polarized_horn_zero_hallucination`, `tier3_clause_diff3_nonzero`) + `P5, P6` | [`SCENE.md`](SCENE.md#retain-the-simultaneous-accepted-witnesses-in-an-affine-contraction) · [`lean/BooleanKernel/IncidenceAndCollapse.lean`](lean/BooleanKernel/IncidenceAndCollapse.lean) |
+| **Explicit 3-Barrier Audit (`Prop 4`)** | Shared-DAG semantic-potential telescoping $\lvert C_n\rvert \ge L(n)/B(n) - O(r)$ is explicitly audited against Relativization (BGS), Natural Proofs (RR), and Algebrization (AW) with the open separation barrier pinned. | Lean 4 (`gate_budget_telescope`) + `P4` | [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md) |
 
 ```bash
 python3 -B examples/worked_run.py    # < 0.1s concrete tour + failing twins
-./verify_all.sh                      # full 5-stage verification gate
+./verify_all.sh                      # Lean 4, Z3, exact binary arithmetic, manifest, PDF & theorem ledger
 ```
+
+[Work a small example](examples/worked_run.py) · [Paper](arxiv_submission/Boolean_Residual.tex) · [Review, corrections and reports](FOR_REVIEWERS.md) · [Open statements](OPEN_STATEMENTS.md)
+
+---
+
+<a id="1-the-four-pillars"></a>
+
+## 1. Formal Core (`Theorems 1–3, Proposition 4`)
+
+1. **Lossless incidence split, origin coboundary & additive gauge (`Theorem 1`):** $\Phi_\epsilon(f) = (N_\epsilon(f), J_r(f))$ is a complexity-preserving bijection (`C(N_0(f)) <= c C(f) + O(r)`), empty-product origin $e_1(0) = 1$ shifts $e_0(0) = 0$ by the exact coboundary $\mathbf{1}_{\{s=0\}}$, and the additive section $\ell(s) = \sum_{i\in s} x_i$ annihilates all linear defects in $O(r)$ gates.
+2. **Multiplicative-complexity affine-collapse bound (`Theorem 2`):** Any shared circuit DAG with $k$ `AND` gates (unlimited `XOR`/`NOT` gates and fanout) partitions $\mathbb{F}_2^n$ into $\le 2^k$ affine subspaces of codimension $\le k$ on which $\mathcal{K}_f \equiv 0$, yielding $C_\wedge(f) \ge \max(\operatorname{ac}(f), \lceil\log_2 \chi_{\mathrm{aff}}(f)\rceil)$ — exact on `PARITY_n` ($= 0$) and bent symplectic quadratic forms ($= n/2$).
+3. **Deterministic `AND`-gate witness-fold contraction (`Theorem 3`):** Decides $\mathrm{SAT}(x) = 1 + \prod_{w\in\mathbb{F}_2^m}(1 + V(x,w))$ (returning an explicit witness or certifying UNSAT) via $\mathbb{F}_2$ Gaussian elimination over the reduced branch tree, cross-checked against Z3 SMT.
+4. **Semantic-potential telescoping & three-barrier audit (`Proposition 4`):** Exact DAG telescoping $|C_n| \ge L(n)/B(n) - O(r)$ isolates where non-naturalized superpolynomial potentials must break past $O(n)$.
 
 ---
 
@@ -39,11 +52,10 @@ python3 -B examples/worked_run.py    # < 0.1s concrete tour + failing twins
 
 ---
 
-## 3. Navigation
+## 3. Navigation & Peer Repositories
 
-- **Manuscript:** [`arxiv_submission/Boolean_Residual.tex`](arxiv_submission/Boolean_Residual.tex)
-- **Reviewer Guide:** [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md) · **Scene Audit:** [`SCENE.md`](SCENE.md) · **Open Frontier:** [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md)
-- **Pure-`Init` Lean 4 Kernel:** [`lean/BooleanKernel/IncidenceAndCollapse.lean`](lean/BooleanKernel/IncidenceAndCollapse.lean)
-- **Verifier:** [`explore/verification/verify_boolean_collapse_and_contraction.py`](explore/verification/verify_boolean_collapse_and_contraction.py)
+- **Manuscript & Review:** [`arxiv_submission/Boolean_Residual.tex`](arxiv_submission/Boolean_Residual.tex) · [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md) · [`SCENE.md`](SCENE.md) · [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md)
+- **Lean 4 & Verifier:** [`lean/BooleanKernel/IncidenceAndCollapse.lean`](lean/BooleanKernel/IncidenceAndCollapse.lean) · [`verify_boolean_collapse_and_contraction.py`](explore/verification/verify_boolean_collapse_and_contraction.py)
+- **Peers across [`TheCosmicPattern`](https://github.com/TheCosmicPattern):** Shares Law 2, auxiliary recovery (`1` vs. `3` bits), and the unified Lean 4 core ([`CROSS_KERNEL_MAP.md`](https://github.com/TheCosmicPattern/relational-distinction/blob/main/lean/CROSS_KERNEL_MAP.md)) with [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) (`179` bare-`Init` Lean 4 theorems), complement-polarized Horn closure with [`dossiers`](https://github.com/TheCosmicPattern/dossiers) (`BM-06`), weighted witness counts with [`Rubicon`](https://github.com/TheCosmicPattern/Rubicon), and arbitrary-arity 1-bit retention with [`axioms`](https://github.com/TheCosmicPattern/axioms).
 
-[Explore connected scenes](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#where-does-the-argument-still-have-to-cross-scales) · [Workshop map](https://github.com/TheCosmicPattern/TheCosmicPattern).
+[Explore connected scenes](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#where-does-the-argument-still-have-to-cross-scales) · [Workshop Root (`TheCosmicPattern`)](https://github.com/TheCosmicPattern/TheCosmicPattern)
