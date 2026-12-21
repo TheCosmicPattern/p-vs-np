@@ -1,12 +1,12 @@
 # P versus NP — Boolean Circuits, Multiplicative Complexity & Witness Contraction
 
-> **Location:** [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern) › Scale IV (Infinite Frontiers) › **`p-vs-np`** · **Resolution:** Lean 4 Kernel, Z3 SMT & `amsart` Manuscript · **Mode:** Attack Open Frontiers · **Peers:** [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) (Law 2 & auxiliary recovery) · [`dossiers`](https://github.com/TheCosmicPattern/dossiers) (`BM-06` polarized Horn) · [`Rubicon`](https://github.com/TheCosmicPattern/Rubicon) (weighted witnesses) · [`axioms`](https://github.com/TheCosmicPattern/axioms) (1-bit arity retention)
+> **Navigation:** [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern) › [Scene Atlas: Crossing scales](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#where-does-the-argument-still-have-to-cross-scales) › **`p-vs-np`** · [`SCENE.md`](SCENE.md) · [Worked Example](examples/worked_run.py) · [Open Statements](OPEN_STATEMENTS.md) · Peers: [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) · [`dossiers`](https://github.com/TheCosmicPattern/dossiers) · [`Rubicon`](https://github.com/TheCosmicPattern/Rubicon) · [`axioms`](https://github.com/TheCosmicPattern/axioms)
 
-**Free `XOR` and `NOT` gates stay inside the affine section; only nonlinear `AND` gates generate Law-2 curvature and control witness branching.** Inside [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern)'s 16-repository loop, this Scale IV frontier separates the size of a represented Boolean scene from the number of nonlinear relations needed to decide it — pairing pure-`Init` Lean 4 proofs, Z3 SMT cross-checks, and an `amsart` manuscript while keeping uniform polynomial/superpolynomial bounds explicitly isolated in [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md).
+**A circuit with 20 witness variables and six `AND` gates needs at most `64` affine branches, not `1,048,576` individual assignments.** Free `XOR` and `NOT` gates preserve affine structure while nonlinear `AND` gates govern the branching budget — separating the size of a represented Boolean scene from the number of nonlinear relations needed to decide it. Pairs a pure-`Init` Lean 4 kernel, Z3 SMT cross-checks, and an `amsart` manuscript while keeping uniform polynomial/superpolynomial bounds explicitly isolated in [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md).
 
 ---
 
-## Headline Findings
+## Outstanding Findings
 
 Every theorem below is verified by Lean 4 and/or Z3 SMT (`./verify_all.sh`); uniform complexity bounds (`P` vs. `NP`) remain explicitly open:
 
@@ -52,10 +52,10 @@ python3 -B examples/worked_run.py    # < 0.1s concrete tour + failing twins
 
 ---
 
-## 3. Navigation & Workshop Synergy
+## 3. Navigation & Peer Repositories
 
 - **Manuscript & Review:** [`arxiv_submission/Boolean_Residual.tex`](arxiv_submission/Boolean_Residual.tex) · [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md) · [`SCENE.md`](SCENE.md) · [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md)
 - **Lean 4 & Verifier:** [`lean/BooleanKernel/IncidenceAndCollapse.lean`](lean/BooleanKernel/IncidenceAndCollapse.lean) · [`verify_boolean_collapse_and_contraction.py`](explore/verification/verify_boolean_collapse_and_contraction.py)
-- **Workshop Loop:** Instantiates Law 2 and shared auxiliary recovery (`1` vs. `3` bits) from [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction), shares complement-polarized Horn closure with [`dossiers`](https://github.com/TheCosmicPattern/dossiers) (`BM-06`), connects weighted witness counts to [`Rubicon`](https://github.com/TheCosmicPattern/Rubicon), and extends arbitrary-arity 1-bit retention from [`axioms`](https://github.com/TheCosmicPattern/axioms).
+- **Peers across [`TheCosmicPattern`](https://github.com/TheCosmicPattern):** Shares Law 2 and auxiliary recovery (`1` vs. `3` bits) with [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction), complement-polarized Horn closure with [`dossiers`](https://github.com/TheCosmicPattern/dossiers) (`BM-06`), weighted witness counts with [`Rubicon`](https://github.com/TheCosmicPattern/Rubicon), and arbitrary-arity 1-bit retention with [`axioms`](https://github.com/TheCosmicPattern/axioms).
 
 [Explore connected scenes](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#where-does-the-argument-still-have-to-cross-scales) · [Workshop Root (`TheCosmicPattern`)](https://github.com/TheCosmicPattern/TheCosmicPattern)
