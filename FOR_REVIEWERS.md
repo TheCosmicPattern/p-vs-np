@@ -19,7 +19,7 @@
 
 ## Errata
 
-None logged on initial release (2026-12-14).
+See [`ERRATA.md`](ERRATA.md) for the corrections logged after `9753776` (elementary abelian polarity group, `P6` square action, Theorem 2 translated defect, Theorems 3 and 7 gate counts, and Theorem 6(a) width-zero empty-relation exception).
 
 ## Questions and verification reports
 
