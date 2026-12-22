@@ -5,6 +5,7 @@
 .gitignore
 AGENTS.md
 CITATION.cff
+ERRATA.md
 FOR_REVIEWERS.md
 LICENSE
 NOTATION.md
