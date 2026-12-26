@@ -75,3 +75,8 @@ $$
 Given $S$ the flip mask is uniform on its subsets, giving the left side. On the right, expand both copies of $f$. Orthogonality removes unequal characters and each character touched by a refreshed bit has conditional mean zero. Each affine cell contributes $2^{\dim V_i-n}(-1)^{A\cdot a_i}$ to $\widehat f(A)$ when $A$ annihilates $V_i$ and zero otherwise. Sum the cell contributions **before** squaring. The cross terms are precisely what independent cell survival drops.
 
 For the accepted set $\{00,11\}$, refreshing exactly one uniformly gives joint acceptance $1/4$. Refreshing both or neither with equal probability gives $3/8$. These update laws have identical gaps and each input separately is uniform.
+
+
+### Which witnesses read the law?
+
+Choose the witness predicate of even parity on a nonempty labelled subset $A$. Its indicator is half the sum of the constant and that parity character. Hence the joint acceptance probability is $(1+\lambda_A)/4$. Recover every nonempty labelled coefficient by multiplying by four and subtracting one. The empty coefficient is one. The [inverse subset formula and matching lower bound](https://github.com/TheCosmicPattern/yang-mills/blob/main/SCENE.md#can-the-choice-of-a-later-reading-save-an-experiment) now apply. Every individual predicate accepts exactly half of all inputs. The distinguishing information resides in the transition between its two uses. This counts exact probability readings, without a sampling or circuit complexity claim.
