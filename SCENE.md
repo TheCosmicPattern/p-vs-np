@@ -47,3 +47,31 @@ witnesses. This follows by solving the entire restricted linear system per cell:
 The count has a weighted extension without enumerating witnesses inside a cell. If the actual prior has independent bits with probabilities $p_j$, a retained cell given by a consistent system $Ax=b$ of $r$ independent binary check rows has probability
 $$2^{-r}\sum_{a\in\mathbb F_2^r}(-1)^{a\cdot b}\prod_{j:a\cdot A_j=1}(1-2p_j).$$
 This is the expectation of $2^{-r}\sum_a(-1)^{a\cdot(Ax-b)}$, the indicator of the *whole* system. Sum this expression over the disjoint accepted affine cells; with $p_j=1/2$ it returns the uniform count divided by $2^n$. Exact evaluation for rational probabilities takes $O(2^r\mathrm{poly}(n))$ arithmetic operations per cell. But first pin all actual deterministic bits ($p_j=0$ or $1$) and discard inconsistent cells. On the remaining $N$ bits recompute the independent check rank $r$ and free dimension $d=N-r$. A cell mass can also be evaluated by summing the product probabilities of its $2^d$ witnesses using an affine basis. Selecting the less expensive of these two exact evaluations gives $O(2^{\min(d,r)}\mathrm{poly}(N))$ arithmetic operations per cell, including zero-dimensional cells and unconstrained cells. For rational priors a common denominator dividing the product of the input denominators suffices for the witness sum, so the exact bit lengths are bounded by a polynomial in the input size (and the Fourier sum admits the additional factor $2^r$ before division). The ranks and number of cells remain part of the scene. For a correlated prior the product must be replaced by its actual character expectation; equal single-bit marginals do not suffice. The [complete syndrome-law result](https://github.com/TheCosmicPattern/Rubicon/blob/main/CHECKED.md#what-the-complete-syndrome-distribution-identifies-about-independent-faults) identifies precisely which independent priors can be distinguished if all right-hand sides of such a check system are read. For how Boolean parity/exclusion cleaves and unattained cells sit alongside the other retained-kernel boundaries across the workshop, see the [Atlas primordial-cleave compass](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#navigating-across-charts-chains-and-primordial-cleaves).
+
+
+## How many accepted witnesses survive a joint change?
+
+Let $U$ be the span of the changes to be allowed together. A witness survives if its entire translate by $U$ is accepted. When the accepted set is a single affine cell $a+V$, every witness survives if $U\subseteq V$ and none otherwise. With disjoint cells $C_i=a_i+V_i$ that shortcut fails. For example the two singleton cells of one bit exchange under a flip.
+
+For any finite set $D$ of binary changes containing zero, the exact number surviving all changes in $D$ is
+
+$$
+\sum_{j:D\to I}\left|\bigcap_{d\in D}(C_{j(d)}+d)\right|.
+$$
+
+Every survivor specifies exactly one cell at each change. Conversely each nonempty intersection contributes $2^{\dim\bigcap_d V_{j(d)}}$ witnesses by solving the stacked affine equations. Taking $D=U$ gives the joint answer. This can have exponentially many terms. For a subgroup $U$, an independent check is divisibility by $|U|$, since survivors are whole cosets.
+
+For a single change $d$, denote the count by $N(d)$. For distinct accepted witnesses the displacement fixes their ordered pair once the first is specified. Thus $\sum_d N(d)=|C|^2$ for $C=\bigcup C_i$, including identical pairs at zero. The two functions with accepted sets $\{00,01\}$ and $\{00,11\}$ have equal counts but $N(01)$ equals two and zero respectively. [The update-law example](https://github.com/TheCosmicPattern/yang-mills/blob/main/SCENE.md#which-update-law-produced-the-same-equilibrium) asks the converse question of recovering the changes themselves.
+
+### Return the update law to the witness count
+
+Use a uniform input and independently choose the set $S$ of positions to refresh with fresh fair bits, as in the [labelled spectrum calculation](https://github.com/TheCosmicPattern/yang-mills/blob/main/SCENE.md#which-update-law-produced-the-same-equilibrium). For the acceptance indicator $f$ put $\widehat f(A)=2^{-n}\sum_x f(x)(-1)^{A\cdot x}$. The probability that both the old and new inputs are accepted is exactly
+
+$$
+2^{-n}\mathbb E_S\left[2^{-|S|}\sum_{d\subseteq S}N(d)\right]
+=\sum_A\Pr(A\cap S=\varnothing)\widehat f(A)^2 .
+$$
+
+Given $S$ the flip mask is uniform on its subsets, giving the left side. On the right, expand both copies of $f$. Orthogonality removes unequal characters and each character touched by a refreshed bit has conditional mean zero. Each affine cell contributes $2^{\dim V_i-n}(-1)^{A\cdot a_i}$ to $\widehat f(A)$ when $A$ annihilates $V_i$ and zero otherwise. Sum the cell contributions **before** squaring. The cross terms are precisely what independent cell survival drops.
+
+For the accepted set $\{00,11\}$, refreshing exactly one uniformly gives joint acceptance $1/4$. Refreshing both or neither with equal probability gives $3/8$. These update laws have identical gaps and each input separately is uniform.
