@@ -3,142 +3,33 @@ name: Publish PDF and Theorem DAG (Pages)
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Reject an unpublished change to the diagram's prerequisites
-        run: |
-          scratch=$(mktemp -d)
-          git archive HEAD | tar -x -C "$scratch"
-          cd "$scratch"
-          python3 -B tools/build_pages.py --outdir valid
-          test -s valid/index.html
-          python3 -B - <<'PY'
-          import json
-          from xml.etree import ElementTree as ET
-          from tools import build_pages
-
-          dag = json.loads(build_pages.DAG_PATH.read_text())
-          svg = ET.fromstring(build_pages._render_svg(dag))
-          # Preserve the source dependencies, every table link, the dash and the line count.
-          line, *others = svg.findall("{*}polyline")
-          original = line.attrib["points"].split()
-          wrong_end = next(end for other in others
-                           if (end := other.attrib["points"].split()[-1]).split(",")[0]
-                           != original[-1].split(",")[0])
-          line.set("points", " ".join(original[:-1] + [wrong_end]))
-          try:
-              build_pages.check_drawn_prerequisites(ET.tostring(svg, encoding="unicode"), dag)
-          except ValueError as error:
-              if "Diagram prerequisites differ" not in str(error):
-                  raise
-          else:
-              raise SystemExit("A line to the wrong claim passed the figure check")
-          line.set("points", " ".join(original))
-
-          # A tooltip from a different line can name two real claims.
-          title = line.find("{*}title")
-          original_title = title.text
-          title.text = others[0].findtext("{*}title")
-          try:
-              build_pages.check_drawn_prerequisites(ET.tostring(svg, encoding="unicode"), dag)
-          except ValueError as error:
-              if "Edge title differs" not in str(error):
-                  raise
-          else:
-              raise SystemExit("A tooltip naming a different prerequisite passed")
-          title.text = original_title
-
-          # Keep both true endpoints but send a long route behind another box.
-          bridge = next(edge for edge in svg.findall("{*}polyline")
-                        if len(edge.attrib["points"].split()) == 6)
-          points = [p.split(",") for p in bridge.attrib["points"].split()]
-          box = next(r for r in svg.findall(".//{*}rect")
-                     if int(points[2][0]) < int(r.get("x")) < int(points[3][0]))
-          points[2][1] = points[3][1] = str(int(box.get("y")) + int(box.get("height")) // 2)
-          bridge.set("points", " ".join(",".join(p) for p in points))
-          try:
-              build_pages.check_drawn_prerequisites(ET.tostring(svg, encoding="unicode"), dag)
-          except ValueError as error:
-              if "crosses box" not in str(error):
-                  raise
-          else:
-              raise SystemExit("A hidden dependency passed the figure check")
-          PY
-          claim=$(python3 - <<'PY'
-          import json
-          from pathlib import Path
-          path = Path("docs/governance/THEOREM_DAG.json")
-          dag = json.loads(path.read_text())
-          key, claim = next(iter(dag["open"].items()))
-          claim["deps"].pop()
-          path.write_text(json.dumps(dag))
-          print(key)
-          PY
-          )
-          if python3 -B tools/build_pages.py --outdir invalid 2>error.log; then exit 1; fi
-          grep -i 'dependency mismatch' error.log | grep -F "$claim"
-          test ! -e invalid/index.html
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Compare every submitted companion with its working source
-        run: python3 -B tools/check_tex_parity.py
-      - name: Run the standalone example before publication
-        run: python3 -B examples/worked_run.py
-      - name: Install tectonic
-        uses: wtfjoke/setup-tectonic@v3
-      - name: Verify and stage the manuscript PDF
-        run: python3 -B tools/sop_gate.py --latex
-      - name: Build static landing page and SVG theorem DAG
-        run: python3 -B tools/build_pages.py --outdir _site
-      - name: Install PDF destination inspector
-        run: sudo apt-get update && sudo apt-get install -y poppler-utils
-      - name: Check each claim link against the compiled paper
-        run: |
-          python3 - <<'PY'
-          import json, re, subprocess
-          from pathlib import Path
-          dag = json.loads(Path("docs/governance/THEOREM_DAG.json").read_text())
-          labels = set(dag["nodes"]) | set(dag["open"])
-          pdf = Path("_site") / Path(dag["paper"]).with_suffix(".pdf").name
-          info = subprocess.check_output(["pdfinfo", "-dests", pdf], text=True)
-          destinations = set(re.findall(r'"([^"]+)"$', info, re.MULTILINE))
-          page = Path("_site/index.html").read_text()
-          claims = {**dag["nodes"], **dag["open"]}
-          for label in sorted(labels):
-              row, = re.findall(fr'<tr id="{re.escape(label)}">(.*?)</tr>', page, re.DOTALL)
-              prerequisites = re.findall(r'href="#([^"]+)"', row)
-              if sorted(prerequisites) != sorted(claims[label]["deps"]):
-                  raise SystemExit(f"Incorrect prerequisite links for {label}")
-              links = re.findall(r'href="([^"]*#nameddest=[^"]+)"', row)
-              if label not in destinations or links != [f"{pdf.name}#nameddest={label}"]:
-                  raise SystemExit(f"Missing or misdirected paper link for {label}")
-          print(f"Verified {len(labels)} claim destinations")
-          PY
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
+    uses: TheCosmicPattern/.github/.github/workflows/reusable-tex-parity.yml@16b4d17cda60ee199bc06bd55800c1f7ba5f520f
+    with:
+      paper: logic
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
+    permissions:
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

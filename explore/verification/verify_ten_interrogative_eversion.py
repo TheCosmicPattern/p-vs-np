@@ -1,43 +1,19 @@
 #!/usr/bin/env python3
-"""Exact Ten-Interrogative Minimal-Packing, Polarized Conjunction Contraction & Eversion for P vs. NP (P6).
+"""P6. Which reports identify the same assignment?
 
-Zero floats, zero third-party dependencies.
-Provenance (400-year mathematical & typological lineage):
-  - Typological minimal-packing systems: Haspelmath (1997), Cysouw (2003), Idiatov (2007)
-    demonstrate empirically that natural-language interrogative paradigms achieve minimal
-    packing through dualities, syncretism, and relational offsets rather than enumerating
-    independent atomic slots. Here every slot is bound faithfully to its actual Boolean
-    role (not ad hoc variable indices), and every guarantee comes strictly from the maps,
-    dualities, omitted joint loci, and Reiter (1987) minimal hitting sets.
-  - Boolean complexity & homological lineage: Hamming (1950), Mac Lane (1963), Schaefer (1978),
-    Reiter (1987).
+The one-in-three examples compare direct and complement-paired
+intersection. The two-input gate examples compare two actions on
+the same triples. Either class label together with a single bit
+identifies the other label. Even both labels can leave a tie.
 
-Verifies:
-  1. Exact Exponential Complement-Polarized vs. Unpolarized Horn Hallucination Law on
-     k-block 1-in-3 SAT (k = 1, 2, 3):
-       |R_k| = 3^k, |PolHorn(R_k)| = 3^k (0 hallucinations),
-       |Horn_+(R_k)| = 4^k + 1 (exponentially exploding hallucination ratio (4/3)^k + 3^{-k}),
-     and on a single 3-SAT clause (x0 v x1 v x2): 0 F_2 affine equations, |PolHorn|=7 vs |Horn_+|=8.
-  2. Exact Ten-Polarity 3-Reader Boolean Gate Closure Theorem:
-     - 6 affine gates close in 12 pairs (P / F_2-linear);
-     - all 10 genuinely 2-input Boolean gates have 0 closing pairs and 64 closing triples,
-       partitioning under the order-8 polarity group D_4 into exactly 10 structural classes
-       (6 with stabilizer size 1, 4 with stabilizer size 2).
-  3. Faithful 10-Role SAT Scene & Explicit Dual Variable/Clause Minimal Packing + Law 4 (2.7d):
-     - Law 1 four-face balance across all 10 domain-authentic SAT role bindings
-       (WHO=assignment cover, WHAT=satisfied count, WHEN=first failing clause index,
-        WHERE=violation support mask, WHY=failing-clause syndrome, HOW=3-CNF evaluator,
-        WHICH=F_2 parity coset, WAY=complement-duality partner m^15,
-        WITH=coupled clause-pair incidence, WHETHER=SAT closure);
-     - Explicit dual variable ('x0','x1','x2','x3') vs. clause ('C0','C1','C2','C3') Reiter
-       minimal hitting sets recover BOTH dual size-4 packings with L1c target-without-source;
-     - Exact Law 4 (2.7d) rational Gram projection proves dist(f_SAT, W_{deg<=1})^2 == 3 > 0.
-  4. Polarized Top-Level Conjunction Pinning & Affine-Rank Contraction (Theorem 7):
-     - On a 24-variable circuit V = /\_j C_j with M = 18 clauses (14 independent F_2 affine
-       equations + 4 interior-AND nonlinear clauses, so naive C_and = 4 + 17 = 21 -> 2^21 leaves
-       and brute force = 2^24 = 16,777,216), pinning all M-1 top-level conjunction AND gates at
-       zero branching cost and pre-reducing by affine rank r_aff = 14 solves both SAT and UNSAT
-       instances deterministically in <= 2^4 = 16 leaves (exact O(2^{min(m-r_aff, k_int)})).
+The four-clause example compares reports on each of 16 assignments.
+Its ten question names describe particular maps in this example.
+See the paper for the comparison with Reiter's transversals and
+the references on interrogatives. The counts depend on the maps.
+
+The final positive example has 14 affine and four other conjuncts.
+The negative example keeps the affine core and uses two conflicting
+conjuncts. The counts refer to the supplied representations.
 """
 from __future__ import annotations
 
@@ -209,6 +185,54 @@ def main() -> int:
     stabs = sorted(8 // len(orb) for orb in orbits)
     assert len(orbits) == 10 and stabs == [1, 1, 1, 1, 1, 1, 2, 2, 2, 2]
 
+    # The action above complements BOTH inputs at once. All generators commute.
+    identity = tuple(range(16))
+    def compose(p, q):
+        return tuple(p[q[g]] for g in identity)
+    assert all(compose(p,p) == identity for p in grp)
+    # The input square allows either bit flip. Output polarity stays fixed.
+    def flip_one(g):
+        return sum(((g >> (i ^ 1)) & 1) << i for i in range(4))
+    flip, swap = (tuple(fn(g) for g in identity) for fn in (flip_one, act_swap))
+    assert compose(flip,swap) != compose(swap,flip)
+    square = {identity}
+    for _ in range(8):
+        square |= {compose(a,b) for a in square for b in (flip,swap)}
+    assert len(square) == 8
+    def orbit(group, t):
+        return {tuple(sorted(p[g] for g in t)) for p in group}
+    def read(t):
+        return min(orbit(grp,t)), min(orbit(square,t))
+    cells = {}
+    for t in two_triples:
+        cells.setdefault(read(t), set()).add(t)
+    assert sorted(map(len,cells.values())) == [2]*8+[4]*8+[8]*2
+    assert sorted({min(orbit(square,t)):len(orbit(square,t)) for t in two_triples}.values()) == [4]*4+[8]*6
+    base, left, right = map(read, [(1,2,4), (7,11,13), (1,2,8)])
+    assert base[0] == left[0] and base[1] != left[1]
+    assert base[1] == right[1] and base[0] != right[0]
+    # Bipartite support. Single edges and four complete 2-by-2 rectangles.
+    near = [{}, {}]
+    for a,b in cells:
+        near[0].setdefault(a,set()).add(b)
+        near[1].setdefault(b,set()).add(a)
+    assert all(sorted(map(len,n.values())) == [1]*2+[2]*8 for n in near)
+    def bit(a,b):
+        rows, cols = sorted(near[1][b]), sorted(near[0][a])
+        assert len(rows) == len(cols)
+        assert all((x,y) in cells for x in rows for y in cols)
+        return rows.index(a) ^ cols.index(b)
+    for t in two_triples:
+        a,b = read(t)
+        c = bit(a,b)
+        assert [y for y in near[0][a] if bit(a,y)==c] == [b]
+        assert [x for x in near[1][b] if bit(x,b)==c] == [a]
+    assert max(map(len,cells.values())) == 8
+    # Ambient defect at (10,11) differs from the restriction to x=1.
+    f = lambda x: (x >> 1) & x & 1
+    assert f(2^3)^f(2)^f(3)^f(0) == 1
+    assert all((f(2^u^v)^f(2^u)^f(2^v)^f(2)) == 0 for u,v in product(range(2),repeat=2))
+    assert _polarized_horn(0,[]) == {0} and _polarized_horn(1,[]) == set()
     # 3. Faithful 10-Role 3-SAT Scene + Explicit Variable/Clause Dual Packing + Law 4 (2.7d)
     clauses = [
         lambda a: a[0] or a[1] or a[2],
@@ -404,8 +428,8 @@ def main() -> int:
         z_b = bin(sat_w & z_m).count("1") & 1
         assert ((u_b & v_b) ^ z_b) == tgt
 
-    # UNSAT twin: add contradictory interior clause on same linear core (u=0 -> z=0 AND u=1 -> z=0 vs affine z=1)
-    # Force x22 = 1 via affine equation and require ((x14 & x18) ^ x22 = 0) AND (((x14 & x18) ^ x22) = 1)
+    # UNSAT twin: use a pair of contradictory interior clauses on the same affine core
+    # Require ((x14 & x18) ^ x22 = 0) AND (((x14 & x18) ^ x22) = 1)
     unsat_clauses = [
         ((1 << 14), (1 << 18), (1 << 22), 0),
         ((1 << 14), (1 << 18), (1 << 22), 1),
@@ -415,7 +439,7 @@ def main() -> int:
 
     print(
         f"P6 PASS: 1-in-3 SAT exponential Horn separation (3^k vs 4^k+1, 0 polarized hallucinations), "
-        f"10-polarity 3-reader Boolean closure (0 closing pairs / 64 triples / 10 D4 orbits), "
+        f"10-polarity 3-reader Boolean closure (0 closing pairs / 64 triples / 10 C2^3 and 10 D4 orbits, 18 joint cells, reversible one-bit transport), "
         f"faithful 10-role SAT scene + dual ('x0'..'x3')/('C0'..'C3') minimal packings (size 4, L1c), "
         f"Law-4 dist^2 = 3, and 24-bit 18-clause polarized top-conjunction contraction "
         f"(r_aff={r_aff_val}, k_int=4, SAT solved in {sat_leaves} <= 16 leaves vs 2^21 naive)."

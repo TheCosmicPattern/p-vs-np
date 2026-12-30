@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Compare the release manifest with the working files and, in a checkout, the Git index."""
 from __future__ import annotations
+
+if not __debug__:
+    raise SystemExit("Refuse optimized Python: all checks must remain active.")
+
 import os
 from pathlib import Path
 import subprocess
@@ -26,15 +30,27 @@ def collect_files() -> set[str]:
     return found
 
 
+def declared_files() -> set[str]:
+    """Read the reviewed selection even when no Git index travels with it."""
+    listed = set()
+    for raw in MANIFEST.read_text(encoding="utf-8").splitlines():
+        name = raw.strip()
+        if not name or name.startswith("#"):
+            continue
+        path = Path(name)
+        if (path.is_absolute() or ".." in path.parts or path.as_posix() != name
+                or name in listed or (ROOT / path).resolve() != ROOT / path):
+            raise ValueError(f"repeated, redirected or invalid release path: {name}")
+        listed.add(name)
+    return listed
+
+
 def main() -> int:
-    if not MANIFEST.exists():
-        print(f"FAIL: missing {MANIFEST}", file=sys.stderr)
+    try:
+        listed = declared_files()
+    except (OSError, ValueError) as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
         return 1
-    listed = {
-        line.strip()
-        for line in MANIFEST.read_text(encoding="utf-8").splitlines()
-        if line.strip() and not line.strip().startswith("#")
-    }
     actual = collect_files()
     # Build products can be ignored while an explicitly shipped file in the
     # same directory still belongs to the release. Archives have no Git index.
@@ -42,6 +58,10 @@ def main() -> int:
     if (ROOT / ".git").exists():
         names = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
         tracked.update(os.fsdecode(name) for name in names.split(b"\0") if name)
+        # A new file can satisfy a local link while never reaching the archive.
+        if listed - tracked:
+            print("FAIL: listed but absent from the Git index:", sorted(listed - tracked), file=sys.stderr)
+            return 1
     for name in tracked | listed:
         if Path(name).is_absolute() or ".." in Path(name).parts:
             continue
@@ -56,7 +76,7 @@ def main() -> int:
         if missing_from_disk:
             print("FAIL: listed files missing on disk:", missing_from_disk, file=sys.stderr)
         return 1
-    print(f"MANIFEST PASS: {len(actual)}/{len(actual)} files accounted for.")
+    print(f"MANIFEST PASS: {len(actual)} paths match the reviewed selection.")
     return 0
 
 
