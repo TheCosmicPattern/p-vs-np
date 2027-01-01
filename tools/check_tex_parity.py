@@ -29,6 +29,20 @@ def program_links(guide):
     return re.findall(r"\[([^\]\n]+)\]\(((?:explore/verification|arxiv_submission/anc)/[\w.-]+\.py)\)", guide)
 
 
+def named_programs(listed):
+    """Every listed file, other than the programs and the manifest, that names a program."""
+    named = {}
+    for path in sorted(listed):
+        part = Path(path)
+        if (part.suffix not in {".tex", ".md", ".py", ".sh", ".json", ".txt", ".yml", ".cff", ".toml", ".lean"}
+                or part.parent in (Path(SOURCE), Path(PACKET)) or path == "docs/governance/MANIFEST.txt"):
+            continue
+        text = (ROOT / path).read_text(encoding="utf-8", errors="replace")
+        for name in set(re.findall(r"\b(verify_\w+\.py)\b", text)):
+            named.setdefault(name, []).append(path)
+    return named
+
+
 def selection():
     listed = declared_files()
     paper = json.loads((ROOT / "docs/governance/THEOREM_DAG.json").read_text(encoding="utf-8"))["paper"]
@@ -56,6 +70,22 @@ def selection():
     expected = {f"{PACKET if name in shipped else SOURCE}/{name}" for name in sources}
     if expected != uses.keys():
         raise ValueError(f"release disagrees with reviewer links: {sorted(expected ^ uses.keys())}")
+
+    # Remove a program together with its copy, its manifest rows and its guide links, and every
+    # comparison above still agrees: the manifest, the folders and the links were all changed
+    # alike. What contradicts the removal is a page that was not changed and still names the
+    # program, such as the manuscript, the scene, the reader's commands or the workflow. So a
+    # name with no program is refused, and each program must be named by some listed page other
+    # than the guide. A removal that also rewrites every such page is a revision of the paper
+    # and is outside what this comparison can see.
+    named = named_programs(listed)
+    lost = {name: places for name, places in sorted(named.items()) if name not in sources}
+    if lost:
+        raise ValueError(f"named in the release with no program shipped: {lost}")
+    unwitnessed = sorted(name for name in sources
+                         if not [place for place in named.get(name, ()) if place != "FOR_REVIEWERS.md"])
+    if unwitnessed:
+        raise ValueError(f"named by no page but the reviewer's guide: {unwitnessed}")
     return sources, shipped, uses
 
 
